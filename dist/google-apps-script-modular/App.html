@@ -247,7 +247,7 @@ window.updateDashboardKPIs = function() {
     if (el) el.textContent = val;
   };
 
-  // 1. Cập nhật 4 thẻ KPI Chính (Master KPI Cards)
+  // 1. Cập nhật 4 thẻ KPI Chính (Master KPI Cards) & Dải 4 chỉ số chi tiết
   setEl('kpi-total-comps', total);
   setEl('kpi-total-labs', window.appState.labs.length);
   setEl('kpi-readiness-rate', `${readiness}%`);
@@ -256,6 +256,10 @@ window.updateDashboardKPIs = function() {
   setEl('kpi-issue-total', issueTotal);
   setEl('kpi-warning-comps', warning);
   setEl('kpi-broken-comps', broken);
+  setEl('kpi-strip-good', good);
+  setEl('kpi-strip-inuse', inUse);
+  setEl('kpi-strip-warning', warning);
+  setEl('kpi-strip-broken', broken);
 
   const readinessBar = document.getElementById('kpi-readiness-bar');
   if (readinessBar) {
@@ -339,6 +343,11 @@ window.updateDashboardKPIs = function() {
 
   // 5. Render danh sách sự cố gần nhất trên Dashboard
   renderDashboardRecentIncidents();
+
+  // 5B. Render danh sách thiết bị cần bảo trì & Nhật ký hoạt động gần đây & Thông báo Header
+  if (typeof renderDashboardMaintenanceDevices === 'function') renderDashboardMaintenanceDevices();
+  if (typeof renderDashboardRecentLogs === 'function') renderDashboardRecentLogs();
+  if (typeof window.updateHeaderNotifications === 'function') window.updateHeaderNotifications();
 
   // 6. Cập nhật biểu đồ nếu có
   if (window.chartManager) {
@@ -480,6 +489,146 @@ function renderDashboardRecentIncidents() {
     `;
   }).join('');
 }
+
+// Render danh sách thiết bị cần bảo trì / hỏng trên Dashboard (100% từ appState.computers)
+function renderDashboardMaintenanceDevices() {
+  const container = document.getElementById('dashboard-maintenance-devices');
+  if (!container) return;
+
+  const issueComps = (window.appState.computers || []).filter(c => c.status === 'warning' || c.status === 'broken');
+  if (issueComps.length === 0) {
+    container.innerHTML = `
+      <div class="py-6 text-center text-slate-400 text-xs">
+        <i class="fa-solid fa-shield-check text-2xl mb-1 block text-emerald-400"></i>
+        Cả 104 máy tính đều đang sẵn sàng, không có thiết bị cần bảo trì!
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = issueComps.slice(0, 8).map(c => {
+    const isBroken = c.status === 'broken';
+    const badge = isBroken
+      ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">Đang hỏng</span>'
+      : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">Cần kiểm tra</span>';
+    return `
+      <div onclick="window.locateComputerOn2D('${c.id}')" class="p-2.5 rounded-lg border border-slate-100 hover:border-amber-300 bg-slate-50/70 hover:bg-amber-50/30 transition flex items-center justify-between gap-2 text-xs cursor-pointer">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2 py-1 rounded bg-white border border-slate-200 font-mono font-bold text-[11px] text-[#12345A] shrink-0">${c.id}</span>
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 truncate">${c.labId} • ${c.brand || 'PC'} (${c.ip || 'LAN'})</div>
+            <div class="text-[11px] text-slate-500 truncate">${c.note || 'Cần kiểm tra phần cứng / phần mềm'}</div>
+          </div>
+        </div>
+        <div class="shrink-0">${badge}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Render nhật ký hoạt động gần đây trên Dashboard (100% từ appState.activityLogs)
+function renderDashboardRecentLogs() {
+  const container = document.getElementById('dashboard-recent-logs');
+  if (!container) return;
+
+  const logs = window.appState.activityLogs || [];
+  if (logs.length === 0) {
+    container.innerHTML = `
+      <div class="py-6 text-center text-slate-400 text-xs">
+        <i class="fa-regular fa-clock text-2xl mb-1 block text-slate-300"></i>
+        Chưa có nhật ký hoạt động gần đây.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = logs.slice(0, 6).map(log => `
+    <div class="p-2.5 rounded-lg border border-slate-100 bg-slate-50/60 flex items-start justify-between gap-2.5 text-xs">
+      <div class="min-w-0">
+        <div class="font-bold text-slate-800 truncate">${log.action || 'Thao tác hệ thống'}</div>
+        <div class="text-[11px] text-slate-500 truncate">${log.detail || log.target || ''} • <span class="font-semibold text-[#1976D2]">${log.actor || 'Hệ thống'}</span></div>
+      </div>
+      <span class="text-[10px] font-mono text-slate-400 shrink-0 whitespace-nowrap">${log.time || ''}</span>
+    </div>
+  `).join('');
+}
+
+// Cập nhật Thông báo Hệ thống trên Header từ dữ liệu thực tế
+window.updateHeaderNotifications = function() {
+  const badge = document.getElementById('header-notif-badge');
+  const summary = document.getElementById('header-notif-summary');
+  const list = document.getElementById('header-notif-list');
+  if (!badge || !list) return;
+
+  const comps = window.appState.computers || [];
+  const broken = comps.filter(c => c.status === 'broken');
+  const warning = comps.filter(c => c.status === 'warning');
+  const pendingMaint = (window.appState.maintenance || []).filter(m => m.status === 'pending' || m.status === 'in_progress');
+  const pendingSch = (window.appState.schedules || []).filter(s => s.status === 'pending');
+
+  const items = [];
+  broken.forEach(c => items.push({
+    icon: 'fa-circle-exclamation text-rose-600',
+    bg: 'bg-rose-50',
+    title: `Máy ${c.id} (${c.labId}) đang hỏng`,
+    desc: c.note || 'Cần xử lý kỹ thuật ngay',
+    action: `window.locateComputerOn2D('${c.id}')`
+  }));
+  warning.slice(0, 5).forEach(c => items.push({
+    icon: 'fa-triangle-exclamation text-amber-600',
+    bg: 'bg-amber-50',
+    title: `Máy ${c.id} (${c.labId}) cần kiểm tra`,
+    desc: c.note || 'Cảnh báo trạng thái thiết bị',
+    action: `window.locateComputerOn2D('${c.id}')`
+  }));
+  pendingMaint.slice(0, 5).forEach(m => items.push({
+    icon: 'fa-wrench text-blue-600',
+    bg: 'bg-blue-50',
+    title: `Phiếu bảo trì ${m.computerId}: ${m.title}`,
+    desc: `Trạng thái: ${m.status === 'pending' ? 'Chờ tiếp nhận' : 'Đang sửa chữa'}`,
+    action: `window.switchTab('maintenance')`
+  }));
+  if (pendingSch.length > 0) {
+    items.push({
+      icon: 'fa-calendar-check text-indigo-600',
+      bg: 'bg-indigo-50',
+      title: `Có ${pendingSch.length} lịch thực hành chờ duyệt`,
+      desc: 'Nhấn để mở phân hệ Lịch thực hành',
+      action: `window.switchTab('schedule')`
+    });
+  }
+
+  const totalNotif = broken.length + warning.length + pendingMaint.length + pendingSch.length;
+  if (totalNotif > 0) {
+    badge.textContent = totalNotif > 99 ? '99+' : String(totalNotif);
+    badge.classList.remove('hidden');
+    if (summary) summary.textContent = `${totalNotif} cảnh báo`;
+  } else {
+    badge.classList.add('hidden');
+    if (summary) summary.textContent = 'Hệ thống ổn định';
+  }
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="p-5 text-center text-slate-400 text-xs"><i class="fa-solid fa-circle-check text-emerald-500 text-xl mb-1 block"></i>Không có cảnh báo hoặc sự cố tồn đọng.</div>';
+  } else {
+    list.innerHTML = items.map(it => `
+      <div onclick="document.getElementById('header-notif-dropdown').classList.add('hidden'); ${it.action}" class="px-4 py-2.5 hover:bg-slate-50 cursor-pointer flex items-start gap-2.5 transition">
+        <span class="w-7 h-7 rounded-lg ${it.bg} flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid ${it.icon} text-xs"></i></span>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-800 truncate">${it.title}</div>
+          <div class="text-[11px] text-slate-500 truncate">${it.desc}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+};
+
+window.toggleHeaderNotifications = function() {
+  const dd = document.getElementById('header-notif-dropdown');
+  if (!dd) return;
+  if (typeof window.updateHeaderNotifications === 'function') window.updateHeaderNotifications();
+  dd.classList.toggle('hidden');
+};
 
 // Chạy đồng hồ thời gian thực
 function startDashboardClock() {
@@ -632,6 +781,21 @@ window.switchTab = function(targetTab) {
     window.appState.currentTab = targetTab;
   }
 
+  // 2B. Cập nhật Breadcrumb động theo phân hệ
+  const breadcrumbMap = {
+    dashboard: 'Dashboard Tổng quan',
+    simulation: 'Sơ đồ Mô phỏng 2D',
+    computers: 'Quản lý Thiết bị (104 máy)',
+    schedule: 'Lịch thực hành',
+    maintenance: 'Bảo trì & Sự cố',
+    reports: 'Báo cáo – Thống kê',
+    users: 'Quản trị Hệ thống & Phân quyền'
+  };
+  const bcEl = document.getElementById('breadcrumb-current-section');
+  if (bcEl) {
+    bcEl.textContent = breadcrumbMap[targetTab] || 'Dashboard Tổng quan';
+  }
+
   // 3. Xử lý reload dữ liệu an toàn cho từng màn hình khi kích hoạt
   try {
     if (targetTab === 'dashboard') {
@@ -660,6 +824,8 @@ window.switchTab = function(targetTab) {
       if (window.maintenanceManager && typeof window.maintenanceManager.loadMaintenanceTable === 'function') {
         window.maintenanceManager.loadMaintenanceTable();
       }
+    } else if (targetTab === 'reports') {
+      if (typeof window.renderReportsModule === 'function') window.renderReportsModule();
     } else if (targetTab === 'users') {
       if (typeof window.renderUserAccountsTable === 'function') window.renderUserAccountsTable();
       if (typeof window.updateUserKPIs === 'function') window.updateUserKPIs();
@@ -5400,9 +5566,12 @@ window.applyRoleRestrictionsToUI = function() {
   const computersTabLink = document.querySelector('.nav-tab-link[data-tab="computers"]');
   const scheduleTabLink = document.querySelector('.nav-tab-link[data-tab="schedule"]');
   const maintenanceTabLink = document.querySelector('.nav-tab-link[data-tab="maintenance"]');
+  const reportsTabLink = document.querySelector('.nav-tab-link[data-tab="reports"]');
   const usersTabLink = document.querySelector('.nav-tab-link[data-tab="users"]');
   const sidebarSecMain = document.getElementById('sidebar-section-main');
   const sidebarSecOps = document.getElementById('sidebar-section-ops');
+  const sidebarSecAdmin = document.getElementById('sidebar-section-admin');
+  const adminSubLinks = document.querySelectorAll('.nav-admin-sublink');
 
   if (isStudent) {
     // Ẩn tất cả các tab khác đối với Sinh viên, CHỈ ĐỂ LẠI DUY NHẤT LỊCH THỰC HÀNH
@@ -5410,8 +5579,11 @@ window.applyRoleRestrictionsToUI = function() {
     if (simTabLink) simTabLink.style.display = 'none';
     if (computersTabLink) computersTabLink.style.display = 'none';
     if (maintenanceTabLink) maintenanceTabLink.style.display = 'none';
+    if (reportsTabLink) reportsTabLink.style.display = 'none';
     if (usersTabLink) usersTabLink.style.display = 'none';
     if (sidebarSecMain) sidebarSecMain.style.display = 'none';
+    if (sidebarSecAdmin) sidebarSecAdmin.style.display = 'none';
+    adminSubLinks.forEach(el => { el.style.display = 'none'; });
     if (sidebarSecOps) {
       sidebarSecOps.style.display = '';
       sidebarSecOps.textContent = 'CHỨC NĂNG SINH VIÊN';
@@ -5433,7 +5605,7 @@ window.applyRoleRestrictionsToUI = function() {
     if (sidebarSecMain) sidebarSecMain.style.display = '';
     if (sidebarSecOps) {
       sidebarSecOps.style.display = '';
-      sidebarSecOps.textContent = 'VẬN HÀNH PHÒNG MÁY';
+      sidebarSecOps.textContent = 'VẬN HÀNH & BÁO CÁO';
     }
 
     if (computersTabLink) {
@@ -5449,6 +5621,10 @@ window.applyRoleRestrictionsToUI = function() {
       }
     }
 
+    if (reportsTabLink) {
+      reportsTabLink.style.display = isTeacher ? 'none' : '';
+    }
+
     if (maintenanceTabLink) {
       maintenanceTabLink.style.display = '';
       maintenanceTabLink.classList.remove('opacity-40', 'pointer-events-none');
@@ -5459,13 +5635,16 @@ window.applyRoleRestrictionsToUI = function() {
       if (isAdmin) {
         usersTabLink.style.display = '';
         usersTabLink.classList.remove('opacity-40', 'pointer-events-none');
-        usersTabLink.title = 'Phân quyền & Tài khoản';
+        usersTabLink.title = 'Quản lý Tài khoản';
       } else {
         usersTabLink.style.display = 'none';
         usersTabLink.classList.add('opacity-40', 'pointer-events-none');
         usersTabLink.title = '[🔒 Bị khóa] Phân hệ Quản trị Người dùng & Phân quyền chỉ dành riêng cho Quản trị viên (Admin)';
       }
     }
+
+    if (sidebarSecAdmin) sidebarSecAdmin.style.display = isAdmin ? '' : 'none';
+    adminSubLinks.forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
   }
 
   // 3. ĐÁNH DẤU CỘT VAI TRÒ HIỆN HÀNH TRÊN BẢNG 11 NGHIỆP VỤ & 4 THẺ CHI TIẾT
@@ -6111,7 +6290,7 @@ window.renderRbacMatrixTable = function() {
       </tr>
     `;
   }).join('');
-};
+}
 
 // Xử lý khi người dùng tick hoặc bỏ tick một ô checkbox trong ma trận
 window.onMatrixCheckboxChange = function(inputEl) {
@@ -8348,6 +8527,254 @@ window.openStudentReportFaultModal = function() {
         text: `Mã phiếu ${ticketId} đã được chuyển đến Cán bộ Quản lý phòng máy.`,
         confirmButtonColor: '#2563eb'
       });
+    }
+  });
+};
+
+// ============================================================================
+// MODULE BÁO CÁO – THỐNG KÊ TỔNG HỢP & QUẢN TRỊ ĐIỀU HƯỚNG MỞ RỘNG
+// ============================================================================
+window.renderReportsModule = function(periodFilter = 'all') {
+  const container = document.getElementById('reports-module-container');
+  if (!container || !window.appState) return;
+
+  const comps = window.appState.computers || [];
+  const allMaint = window.appState.maintenance || [];
+  const allSchedules = window.appState.schedules || [];
+
+  const now = new Date();
+  const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const curYear = String(now.getFullYear());
+
+  const inPeriod = (dateStr) => {
+    if (!dateStr || periodFilter === 'all') return true;
+    if (periodFilter === 'month') return dateStr.startsWith(curMonth);
+    if (periodFilter === 'semester') {
+      const m = parseInt(dateStr.slice(5, 7), 10);
+      const curM = now.getMonth() + 1;
+      const sameSem = (curM >= 8 && m >= 8) || (curM <= 5 && m <= 5) || (curM >= 6 && curM <= 7 && m >= 6 && m <= 7);
+      return dateStr.startsWith(curYear) && sameSem;
+    }
+    if (periodFilter === 'year') return dateStr.startsWith(curYear);
+    return true;
+  };
+
+  const schedules = allSchedules.filter(s => inPeriod(s.date));
+  const maint = allMaint.filter(m => inPeriod(m.reportDate));
+
+  // Tổng hợp thiết bị 4 phòng
+  const labsMeta = [
+    { id: 'PM1', name: 'Phòng máy 1 (A1-503)', desc: '30 FPT Elead' },
+    { id: 'PM2', name: 'Phòng máy 2 (A1-504)', desc: '20 Asus + 6 FPT' },
+    { id: 'PM3', name: 'Phòng máy 3 (A1-505)', desc: '24 Dell OptiPlex' },
+    { id: 'PM4', name: 'Phòng máy 4 (A1-506)', desc: '24 Dell OptiPlex' }
+  ];
+
+  const labRows = labsMeta.map(l => {
+    const lc = comps.filter(c => c.labId === l.id);
+    const total = lc.length;
+    const good = lc.filter(c => c.status === 'good').length;
+    const inUse = lc.filter(c => c.status === 'in_use').length;
+    const warn = lc.filter(c => c.status === 'warning').length;
+    const broken = lc.filter(c => c.status === 'broken').length;
+    const readyRate = total > 0 ? (((good + inUse) / total) * 100).toFixed(1) : '0.0';
+    const schCount = schedules.filter(s => s.labId === l.id && s.status !== 'cancelled').length;
+    const mntCount = maint.filter(m => m.labId === l.id).length;
+    return { ...l, total, good, inUse, warn, broken, readyRate, schCount, mntCount };
+  });
+
+  // Thống kê thiết bị thường xuyên gặp sự cố
+  const freqMap = {};
+  allMaint.forEach(m => {
+    if (!m.computerId) return;
+    freqMap[m.computerId] = (freqMap[m.computerId] || 0) + 1;
+  });
+  const frequentIssues = Object.entries(freqMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const totalCost = maint.reduce((acc, m) => acc + (Number(m.cost) || 0), 0);
+
+  container.innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#12345A] flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-[#1976D2]"></i>
+            Báo Cáo – Thống Kê Tổng Hợp Hệ Thống Phòng Máy
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Số liệu trích xuất trực tiếp từ cơ sở dữ liệu 104 máy tính, Lịch thực hành và Phiếu bảo trì TNUS</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="report-period-select" onchange="window.renderReportsModule(this.value)" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none">
+            <option value="all" ${periodFilter === 'all' ? 'selected' : ''}>Tất cả thời gian</option>
+            <option value="month" ${periodFilter === 'month' ? 'selected' : ''}>Tháng ${now.getMonth() + 1}/${now.getFullYear()}</option>
+            <option value="semester" ${periodFilter === 'semester' ? 'selected' : ''}>Học kỳ hiện tại</option>
+            <option value="year" ${periodFilter === 'year' ? 'selected' : ''}>Năm học ${now.getFullYear()}</option>
+          </select>
+          <button onclick="window.exportComprehensiveReportExcel('${periodFilter}')" class="h-9 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-file-excel"></i><span>Xuất Excel Tổng Hợp</span>
+          </button>
+          <button onclick="window.print()" class="h-9 px-3.5 bg-[#12345A] hover:bg-[#1976D2] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-print"></i><span>In Báo Cáo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bảng 1: Tổng hợp 4 phòng máy & Tần suất sử dụng -->
+      <div class="mt-5">
+        <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2.5">1. Tổng Hợp Hiện Trạng Thiết Bị & Tần Suất Sử Dụng 4 Phòng</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                <th class="p-3 font-bold">Phòng máy</th>
+                <th class="p-3 font-bold">Cấu hình</th>
+                <th class="p-3 font-bold text-center">Tổng máy</th>
+                <th class="p-3 font-bold text-center text-emerald-700">Tốt</th>
+                <th class="p-3 font-bold text-center text-[#1976D2]">Đang dùng</th>
+                <th class="p-3 font-bold text-center text-amber-600">Cần KT</th>
+                <th class="p-3 font-bold text-center text-rose-600">Đang hỏng</th>
+                <th class="p-3 font-bold text-center">Sẵn sàng</th>
+                <th class="p-3 font-bold text-center">Số ca TH</th>
+                <th class="p-3 font-bold text-center">Số sự cố</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${labRows.map(r => `
+                <tr class="hover:bg-slate-50/70">
+                  <td class="p-3 font-bold text-[#12345A]">${r.name}</td>
+                  <td class="p-3 text-slate-500">${r.desc}</td>
+                  <td class="p-3 text-center font-extrabold">${r.total}</td>
+                  <td class="p-3 text-center font-bold text-emerald-600">${r.good}</td>
+                  <td class="p-3 text-center font-bold text-[#1976D2]">${r.inUse}</td>
+                  <td class="p-3 text-center font-bold text-amber-600">${r.warn}</td>
+                  <td class="p-3 text-center font-bold text-rose-600">${r.broken}</td>
+                  <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">${r.readyRate}%</span></td>
+                  <td class="p-3 text-center font-bold text-indigo-700">${r.schCount}</td>
+                  <td class="p-3 text-center font-bold text-rose-700">${r.mntCount}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bảng 2 & 3: Thống kê sự cố & Thiết bị hay gặp lỗi -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+        <div class="border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">2. Thống Kê Bảo Trì & Chi Phí</h3>
+            <span class="text-xs font-bold text-rose-600">Tổng chi phí: ${totalCost.toLocaleString('vi-VN')} đ</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between p-2 rounded-lg bg-slate-50"><span>Tổng số phiếu bảo trì trong kỳ:</span><strong class="text-slate-900">${maint.length} phiếu</strong></div>
+            <div class="flex justify-between p-2 rounded-lg bg-rose-50/60"><span>Chờ tiếp nhận / Đang xử lý:</span><strong class="text-rose-700">${maint.filter(m => m.status !== 'completed').length} phiếu</strong></div>
+            <div class="flex justify-between p-2 rounded-lg bg-emerald-50/60"><span>Đã nghiệm thu hoàn thành:</span><strong class="text-emerald-700">${maint.filter(m => m.status === 'completed').length} phiếu</strong></div>
+            <div class="flex justify-between p-2 rounded-lg bg-blue-50/60"><span>Tổng số ca thực hành trong kỳ:</span><strong class="text-[#1976D2]">${schedules.length} ca (${schedules.reduce((a, s) => a + (Number(s.studentCount) || 0), 0)} lượt SV)</strong></div>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-4">
+          <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3">3. Thiết Bị Thường Xuyên Gặp Sự Cố</h3>
+          ${frequentIssues.length === 0 ? '<div class="text-xs text-slate-400 py-6 text-center">Chưa ghi nhận thiết bị lặp lại sự cố.</div>' : `
+            <div class="space-y-1.5 text-xs">
+              ${frequentIssues.map(([cid, cnt]) => `
+                <div onclick="window.locateComputerOn2D('${cid}')" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-amber-50 cursor-pointer transition border border-slate-100">
+                  <span class="font-mono font-bold text-[#12345A]">${cid}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${cnt} lần báo sự cố</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+};
+
+window.exportComprehensiveReportExcel = function(periodFilter = 'all') {
+  if (typeof XLSX === 'undefined') {
+    Swal.fire('Thông báo', 'Thư viện xuất Excel (SheetJS) đang nạp, vui lòng thử lại sau giây lát.', 'info');
+    return;
+  }
+  const comps = window.appState.computers || [];
+  const maint = window.appState.maintenance || [];
+  const schedules = window.appState.schedules || [];
+
+  const wb = XLSX.utils.book_new();
+  const labSummary = ['PM1', 'PM2', 'PM3', 'PM4'].map(id => {
+    const lc = comps.filter(c => c.labId === id);
+    return {
+      'Phòng máy': id,
+      'Tổng máy': lc.length,
+      'Hoạt động tốt': lc.filter(c => c.status === 'good').length,
+      'Đang sử dụng': lc.filter(c => c.status === 'in_use').length,
+      'Cần kiểm tra': lc.filter(c => c.status === 'warning').length,
+      'Đang hỏng': lc.filter(c => c.status === 'broken').length,
+      'Số ca thực hành': schedules.filter(s => s.labId === id).length,
+      'Số phiếu sự cố': maint.filter(m => m.labId === id).length
+    };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(labSummary), 'TongHop_4Phong');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(comps), 'DanhMuc_104May');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(maint), 'LichSu_BaoTri');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(schedules), 'ThongKe_LichTH');
+  XLSX.writeFile(wb, `TNUS_BaoCao_TongHop_${periodFilter}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  if (typeof window.recordActivityLog === 'function') {
+    window.recordActivityLog('Xuất báo cáo Excel tổng hợp', `Kỳ báo cáo: ${periodFilter}`);
+  }
+};
+
+// Điều hướng nhanh các phân hệ con trong Quản trị Hệ thống (Sidebar)
+window.openAdminSubSection = function(sub) {
+  if (typeof window.switchTab === 'function') {
+    window.switchTab('users');
+  }
+  setTimeout(() => {
+    if (sub === 'matrix' && typeof window.switchUserAdminSubTab === 'function') {
+      window.switchUserAdminSubTab('matrix');
+    } else if (sub === 'logs' && typeof window.switchUserAdminSubTab === 'function') {
+      window.switchUserAdminSubTab('logs');
+    } else if (sub === 'backup') {
+      if (typeof window.switchUserAdminSubTab === 'function') window.switchUserAdminSubTab('users-list');
+      const el = document.getElementById('users-backup-center-card') || document.querySelector('#tab-pane-users .bg-gradient-to-r.from-slate-900');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 60);
+};
+
+// Modal Cấu hình Hệ thống
+window.openSystemConfigModal = function() {
+  if (typeof window.checkPermission === 'function' && !window.checkPermission('users.manage', 'Cấu hình hệ thống')) return;
+  const gasUrl = localStorage.getItem('tnus_gas_api_url') || '';
+  Swal.fire({
+    title: '<span class="text-base font-extrabold text-[#12345A]">Cấu Hình Hệ Thống TNUS Computer Lab</span>',
+    html: `
+      <div class="text-left text-xs space-y-3 mt-2">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Tên đơn vị hiển thị</label>
+          <input type="text" value="Khoa Toán - Tin, Trường Đại học Khoa học (TNUS)" disabled class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 font-semibold">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Cán bộ phụ trách kỹ thuật</label>
+          <input type="text" value="ThS. Trịnh Minh Phú • 0975.090.666" disabled class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 font-semibold">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Google Apps Script Web App URL (Đồng bộ Sheets)</label>
+          <input id="cfg-gas-url" type="url" value="${gasUrl}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2 rounded-lg border border-slate-300 focus:border-[#1976D2] focus:outline-none">
+        </div>
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Lưu cấu hình',
+    cancelButtonText: 'Đóng',
+    confirmButtonColor: '#1976D2',
+    preConfirm: () => {
+      const val = document.getElementById('cfg-gas-url')?.value.trim() || '';
+      localStorage.setItem('tnus_gas_api_url', val);
+      return true;
+    }
+  }).then(res => {
+    if (res.isConfirmed) {
+      Swal.fire({ icon: 'success', title: 'Đã lưu cấu hình hệ thống', timer: 1400, showConfirmButton: false });
     }
   });
 };

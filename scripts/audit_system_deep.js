@@ -226,9 +226,11 @@ addTestResult(
 // -------------------------------------------------------------
 const roles = context.window.SYSTEM_ROLES;
 const perms = context.window.DEFAULT_ROLE_PERMISSIONS;
-const has6Roles = roles.length === 6;
-const hasSuperAdminRole = roles.some(r => r.id === 'super_admin');
+const has4Roles = roles.length === 4;
 const hasAdminRole = roles.some(r => r.id === 'admin');
+const hasLabManagerRole = roles.some(r => r.id === 'lab_manager');
+const hasTeacherRole = roles.some(r => r.id === 'teacher');
+const hasStudentRole = roles.some(r => r.id === 'student');
 const hasMatrixTable = appJs.includes('renderRbacMatrixTable');
 const hasUserAccountsTable = appJs.includes('renderUserAccountsTable');
 const hasAddUserModal = appJs.includes('showAddUserModal');
@@ -236,13 +238,13 @@ const hasEditUserModal = appJs.includes('showEditUserModal');
 const hasResetPassword = appJs.includes('resetUserPassword');
 const hasAuditLogs = appJs.includes('renderActivityLogs');
 
-const rbacOk = has6Roles && hasSuperAdminRole && hasAdminRole && hasMatrixTable && hasUserAccountsTable && hasAddUserModal && hasEditUserModal && hasResetPassword && hasAuditLogs;
+const rbacOk = has4Roles && hasAdminRole && hasLabManagerRole && hasTeacherRole && hasStudentRole && hasMatrixTable && hasUserAccountsTable && hasAddUserModal && hasEditUserModal && hasResetPassword && hasAuditLogs;
 
 addTestResult(
   8,
   'Module 6: Quản Trị RBAC & Tài Khoản',
-  'Kiểm tra 6 nhóm quyền, ma trận checkbox 42 quyền, thêm/sửa/khóa/xóa tài khoản, đặt lại mật khẩu và nhật ký kiểm toán Audit Logs',
-  rbacOk ? 'Phân cấp 6 vai trò rõ ràng, ma trận tương tác thời gian thực, bảng tài khoản chống gãy chữ, nút bấm nổi bật, đầy đủ nhật ký kiểm toán' : 'Thiếu chức năng phân quyền',
+  'Kiểm tra 4 nhóm quyền chuẩn (ADMIN, LAB_MANAGER, TEACHER, STUDENT), ma trận checkbox 42 quyền, thêm/sửa/khóa/xóa tài khoản, đặt lại mật khẩu và nhật ký kiểm toán Audit Logs',
+  rbacOk ? 'Phân cấp 4 vai trò rõ ràng, ma trận tương tác thời gian thực, bảng tài khoản chống gãy chữ, nút bấm nổi bật, đầy đủ nhật ký kiểm toán' : 'Thiếu chức năng phân quyền',
   rbacOk ? 'Đạt' : 'Không đạt',
   'Nghiêm trọng',
   'Đáp ứng 100% tiêu chuẩn phân quyền RBAC 3.0 Enterprise theo đúng đặc tả',

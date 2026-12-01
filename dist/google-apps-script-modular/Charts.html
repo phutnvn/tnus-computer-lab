@@ -7,12 +7,18 @@ class ChartManager {
   constructor() {
     this.statusChart = null;
     this.labComparisonChart = null;
+    this.utilizationChart = null;
+    this.maintenanceChart = null;
+    this.activityTrendChart = null;
   }
 
   // Khởi tạo và cập nhật tất cả biểu đồ Dashboard
   initDashboardCharts() {
     this.renderStatusDoughnutChart();
     this.renderLabBarChart();
+    this.renderLabUtilizationChart();
+    this.renderMaintenanceStatsChart();
+    this.renderActivityTrendChart();
   }
 
   // 1. Biểu đồ tròn: Tỷ lệ trạng thái 104 máy tính
@@ -197,10 +203,162 @@ class ChartManager {
     });
   }
 
+  // 3. Biểu đồ cột: Tỷ lệ sử dụng 4 phòng máy (tính theo số ca thực hành thực tế)
+  renderLabUtilizationChart() {
+    const canvas = document.getElementById('chart-lab-utilization');
+    if (!canvas || typeof Chart === 'undefined' || typeof canvas.getContext !== 'function') return;
+
+    const labs = ['PM1', 'PM2', 'PM3', 'PM4'];
+    const schedules = window.appState.schedules || [];
+    const counts = labs.map(id => schedules.filter(s => s.labId === id && s.status !== 'cancelled').length);
+
+    const data = {
+      labels: ['PM1 (A1-503)', 'PM2 (A1-504)', 'PM3 (A1-505)', 'PM4 (A1-506)'],
+      datasets: [{
+        label: 'Số ca thực hành',
+        data: counts,
+        backgroundColor: ['#1976D2', '#0284c7', '#0d9488', '#12345A'],
+        borderRadius: 6,
+        barThickness: 28
+      }]
+    };
+
+    if (this.utilizationChart) {
+      this.utilizationChart.data = data;
+      this.utilizationChart.update();
+      return;
+    }
+
+    this.utilizationChart = new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  // 4. Biểu đồ thống kê sự cố và bảo trì (theo trạng thái phiếu thực tế)
+  renderMaintenanceStatsChart() {
+    const canvas = document.getElementById('chart-maintenance-stats');
+    if (!canvas || typeof Chart === 'undefined' || typeof canvas.getContext !== 'function') return;
+
+    const list = window.appState.maintenance || [];
+    const pending = list.filter(m => m.status === 'pending').length;
+    const inProgress = list.filter(m => m.status === 'in_progress').length;
+    const waitingVerify = list.filter(m => m.status === 'waiting_verify').length;
+    const completed = list.filter(m => m.status === 'completed').length;
+
+    const data = {
+      labels: ['Chờ tiếp nhận', 'Đang sửa chữa', 'Chờ nghiệm thu', 'Hoàn thành'],
+      datasets: [{
+        data: [pending, inProgress, waitingVerify, completed],
+        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    };
+
+    if (this.maintenanceChart) {
+      this.maintenanceChart.data = data;
+      this.maintenanceChart.update();
+      return;
+    }
+
+    this.maintenanceChart = new Chart(canvas.getContext('2d'), {
+      type: 'doughnut',
+      data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 10, padding: 10, font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+
+  // 5. Biểu đồ biến động ca học & sự cố theo ngày thực tế
+  renderActivityTrendChart() {
+    const canvas = document.getElementById('chart-activity-trend');
+    if (!canvas || typeof Chart === 'undefined' || typeof canvas.getContext !== 'function') return;
+
+    const schedules = window.appState.schedules || [];
+    const maintenance = window.appState.maintenance || [];
+    const dateSet = new Set();
+    schedules.forEach(s => { if (s.date) dateSet.add(s.date); });
+    maintenance.forEach(m => { if (m.reportDate) dateSet.add(m.reportDate); });
+
+    const sortedDates = Array.from(dateSet).sort().slice(-7);
+    const labels = sortedDates.length > 0 ? sortedDates.map(d => d.slice(5)) : ['Chưa có'];
+    const schSeries = sortedDates.length > 0 ? sortedDates.map(d => schedules.filter(s => s.date === d).length) : [0];
+    const mntSeries = sortedDates.length > 0 ? sortedDates.map(d => maintenance.filter(m => m.reportDate === d).length) : [0];
+
+    const data = {
+      labels,
+      datasets: [
+        {
+          label: 'Ca thực hành',
+          data: schSeries,
+          borderColor: '#1976D2',
+          backgroundColor: 'rgba(25, 118, 210, 0.12)',
+          fill: true,
+          tension: 0.35
+        },
+        {
+          label: 'Sự cố ghi nhận',
+          data: mntSeries,
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.1)',
+          fill: true,
+          tension: 0.35
+        }
+      ]
+    };
+
+    if (this.activityTrendChart) {
+      this.activityTrendChart.data = data;
+      this.activityTrendChart.update();
+      return;
+    }
+
+    this.activityTrendChart = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 10, padding: 10, font: { size: 11 } }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
   // Cập nhật lại toàn bộ biểu đồ khi dữ liệu thay đổi
   refresh() {
     this.renderStatusDoughnutChart();
     this.renderLabBarChart();
+    this.renderLabUtilizationChart();
+    this.renderMaintenanceStatsChart();
+    this.renderActivityTrendChart();
   }
 }
 

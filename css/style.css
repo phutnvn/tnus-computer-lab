@@ -1,14 +1,16 @@
 /* ==========================================================================
-   MÔ PHỎNG PHÒNG MÁY TÍNH TNUS - CUSTOM CSS STYLING
-   Phong cách: Hiện đại, Đại học chuẩn quốc tế, Tinh tế, Trực quan cao
+   TNUS COMPUTER LAB MANAGEMENT SYSTEM - KHOA TOÁN - TIN, ĐH KHOA HỌC
+   Phong cách: Modern Enterprise Dashboard – Professional Education Technology
    ========================================================================== */
 
 :root {
-  --primary-navy: #1e3a8a;
-  --primary-blue: #2563eb;
+  --primary-navy: #12345A;
+  --primary-blue: #1976D2;
+  --bg-canvas: #F4F6F9;
+  --bg-card: #FFFFFF;
   --tnus-cyan: #0284c7;
   --status-good: #10b981;
-  --status-in-use: #3b82f6;
+  --status-in-use: #1976D2;
   --status-warning: #f59e0b;
   --status-broken: #ef4444;
   --status-inactive: #6b7280;

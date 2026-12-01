@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <base target="_top">
-  <title>KHOA TOÁN - TIN • TRƯỜNG ĐẠI HỌC KHOA HỌC (TNUS) - Hệ Thống Mô Phỏng & Quản Lý Phòng Máy Tính</title>
-  <meta name="description" content="Hệ thống mô phỏng 2D và quản lý phòng máy tính đại học TNUS: sơ đồ tương tác 104 máy, quản lý trạng thái, lịch thực hành, bảo trì sự cố.">
+  <title>TNUS Computer Lab Management System • Khoa Toán - Tin, Trường Đại học Khoa học</title>
+  <meta name="description" content="TNUS Computer Lab Management System - Hệ thống mô phỏng 2D và quản lý phòng máy tính Khoa Toán - Tin, Trường Đại học Khoa học: sơ đồ tương tác 104 máy, quản lý trạng thái, lịch thực hành, bảo trì sự cố.">
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,14 +24,16 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
+            navy: '#12345A',
+            primary: '#1976D2',
             tnus: {
               50: '#f0f7ff',
               100: '#e0effe',
-              500: '#0284c7',
-              600: '#0369a1',
-              700: '#075985',
-              800: '#0c4a6e',
-              900: '#1e3a8a',
+              500: '#1976D2',
+              600: '#1565C0',
+              700: '#0D47A1',
+              800: '#12345A',
+              900: '#0B223C',
             }
           }
         }
@@ -54,7 +56,7 @@
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="h-full flex flex-col antialiased text-slate-800 bg-slate-100 font-sans">
+<body class="h-full flex flex-col antialiased text-slate-800 bg-[#F4F6F9] font-sans">
 
   <!-- KHUNG CHÍNH GIAO DIỆN (SIDEBAR + MAIN CONTENT) -->
   <div class="flex h-screen overflow-hidden">
@@ -62,75 +64,102 @@
     <!-- LỚP PHỦ MỜ KHI MỞ MENU TRÊN ĐIỆN THOẠI -->
     <div id="sidebar-backdrop" onclick="window.toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden transition-opacity"></div>
 
-    <!-- ==================== SIDEBAR TRÁI ==================== -->
-    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col flex-shrink-0 z-40 transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none">
+    <!-- ==================== SIDEBAR TRÁI (#12345A) ==================== -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-[#12345A] text-white flex flex-col flex-shrink-0 z-40 transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none border-r border-white/10">
       <!-- Logo & Tiêu đề thương hiệu trường -->
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between bg-[#0B223C]/70">
         <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg font-black text-xl shrink-0">
-            <i class="fa-solid fa-network-wired"></i>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1976D2] to-cyan-500 flex items-center justify-center text-white shadow-lg font-black text-lg shrink-0 border border-white/20">
+            <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h1 class="font-extrabold text-sm tracking-tight leading-tight text-white uppercase">QUẢN LÝ PHÒNG MÁY</h1>
-            <p class="text-[10px] text-blue-400 font-semibold tracking-wider">Khoa Toán - Tin, TNUS</p>
+            <h1 class="font-extrabold text-xs tracking-tight leading-tight text-white uppercase">TNUS COMPUTER LAB</h1>
+            <p class="text-[10px] text-sky-300 font-semibold tracking-wide mt-0.5">Khoa Toán - Tin, ĐH Khoa học</p>
           </div>
         </div>
-        <button onclick="window.toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition" title="Đóng menu">
+        <button onclick="window.toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition" title="Đóng menu">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
       <!-- Navigation Links -->
       <nav class="flex-grow p-3 space-y-1 overflow-y-auto text-sm">
-        <div id="sidebar-section-main" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1.5">Điều khiển chính</div>
+        <div id="sidebar-section-main" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 py-1.5">Điều khiển chính</div>
 
-        <a href="#dashboard" data-tab="dashboard" onclick="window.switchTab('dashboard'); return false;" class="nav-tab-link nav-tab-active flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-chart-pie w-5 text-center text-blue-400 text-sm"></i>
+        <a href="#dashboard" data-tab="dashboard" onclick="window.switchTab('dashboard'); return false;" class="nav-tab-link nav-tab-active flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-chart-pie w-5 text-center text-sky-400 text-sm"></i>
           <span class="font-medium text-xs">Dashboard Tổng quan</span>
         </a>
 
-        <a href="#simulation" data-tab="simulation" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition group whitespace-nowrap">
+        <a href="#simulation" data-tab="simulation" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-vr-cardboard w-5 text-center text-emerald-400 text-sm"></i>
           <span class="font-medium text-xs">Sơ đồ Mô phỏng 2D</span>
         </a>
 
-        <a href="#computers" data-tab="computers" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition group whitespace-nowrap">
+        <a href="#computers" data-tab="computers" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-computer w-5 text-center text-amber-400 text-sm"></i>
           <span class="font-medium text-xs">Quản lý Thiết bị (104 máy)</span>
         </a>
 
-        <div id="sidebar-section-ops" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Vận hành phòng máy</div>
+        <div id="sidebar-section-ops" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Vận hành & Báo cáo</div>
 
-        <a href="#schedule" data-tab="schedule" onclick="window.switchTab('schedule'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-calendar-days w-5 text-center text-indigo-400 text-sm"></i>
+        <a href="#schedule" data-tab="schedule" onclick="window.switchTab('schedule'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-calendar-days w-5 text-center text-indigo-300 text-sm"></i>
           <span class="font-medium text-xs">Lịch thực hành</span>
         </a>
 
-        <a href="#maintenance" data-tab="maintenance" onclick="window.switchTab('maintenance'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition group whitespace-nowrap">
+        <a href="#maintenance" data-tab="maintenance" onclick="window.switchTab('maintenance'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-wrench w-5 text-center text-rose-400 text-sm"></i>
           <span class="font-medium text-xs">Bảo trì & Sự cố</span>
         </a>
 
-        <a href="#users" data-tab="users" onclick="window.switchTab('users'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-users-gear w-5 text-center text-cyan-400 text-sm"></i>
-          <span class="font-medium text-xs">Phân quyền & Tài khoản</span>
+        <a href="#reports" data-tab="reports" onclick="window.switchTab('reports'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-chart-column w-5 text-center text-teal-300 text-sm"></i>
+          <span class="font-medium text-xs">Báo cáo – Thống kê</span>
+        </a>
+
+        <div id="sidebar-section-admin" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Quản trị Hệ thống</div>
+
+        <a href="#users" data-tab="users" onclick="window.switchTab('users'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-users-gear w-5 text-center text-cyan-300 text-sm"></i>
+          <span class="font-medium text-xs">Quản lý Tài khoản</span>
+        </a>
+
+        <a href="#users-roles" data-admin-sub="matrix" onclick="window.openAdminSubSection && window.openAdminSubSection('matrix'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-shield-halved w-5 text-center text-violet-300 text-xs"></i>
+          <span class="font-medium text-xs">Phân quyền Hệ thống</span>
+        </a>
+
+        <a href="#users-logs" data-admin-sub="logs" onclick="window.openAdminSubSection && window.openAdminSubSection('logs'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-clock-rotate-left w-5 text-center text-amber-300 text-xs"></i>
+          <span class="font-medium text-xs">Nhật ký Hoạt động</span>
+        </a>
+
+        <a href="#users-backup" data-admin-sub="backup" onclick="window.openAdminSubSection && window.openAdminSubSection('backup'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-database w-5 text-center text-emerald-300 text-xs"></i>
+          <span class="font-medium text-xs">Sao lưu & Khôi phục</span>
+        </a>
+
+        <a href="#system-config" data-admin-sub="config" onclick="window.openSystemConfigModal && window.openSystemConfigModal(); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-sliders w-5 text-center text-sky-300 text-xs"></i>
+          <span class="font-medium text-xs">Cấu hình Hệ thống</span>
         </a>
       </nav>
 
       <!-- Khối tóm tắt hệ thống góc dưới sidebar -->
-      <div class="p-3.5 m-3 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
+      <div class="p-3.5 m-3 rounded-xl bg-[#0B223C]/80 border border-white/10 text-xs">
+        <div class="flex items-center justify-between text-slate-300 mb-2">
           <span>Quy mô hệ thống</span>
           <span class="font-bold text-emerald-400">Online</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-center text-[11px]">
-          <div class="bg-slate-900/60 p-1.5 rounded border border-slate-700">
+          <div class="bg-[#12345A]/80 p-1.5 rounded border border-white/10">
             <div class="font-bold text-white text-base">4</div>
-            <div class="text-slate-400 text-[10px]">Phòng máy</div>
+            <div class="text-slate-300 text-[10px]">Phòng máy</div>
           </div>
-          <div class="bg-slate-900/60 p-1.5 rounded border border-slate-700">
-            <div class="font-bold text-blue-400 text-base">104</div>
-            <div class="text-slate-400 text-[10px]">Máy tính</div>
+          <div class="bg-[#12345A]/80 p-1.5 rounded border border-white/10">
+            <div class="font-bold text-sky-300 text-base">104</div>
+            <div class="text-slate-300 text-[10px]">Máy tính</div>
           </div>
         </div>
       </div>
@@ -143,24 +172,48 @@
       <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between flex-shrink-0 z-20">
         <!-- Tiêu đề Header & Nút mở menu di động -->
         <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-          <button onclick="window.toggleSidebar()" class="lg:hidden p-1.5 -ml-1 text-slate-600 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition" title="Mở danh mục menu">
+          <button onclick="window.toggleSidebar()" class="lg:hidden p-1.5 -ml-1 text-slate-600 hover:text-[#1976D2] hover:bg-slate-100 rounded-lg transition" title="Mở danh mục menu">
             <i class="fa-solid fa-bars text-base"></i>
           </button>
-          <div class="flex items-center space-x-2 shrink-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0 shadow-xs"></span>
-            <h1 class="text-xs sm:text-sm lg:text-[14px] font-extrabold tracking-tight text-slate-800 uppercase whitespace-nowrap shrink-0 flex items-center gap-1.5" title="KHOA TOÁN - TIN • TRƯỜNG ĐẠI HỌC KHOA HỌC (TNUS)">
-              <span class="text-blue-700 font-black">KHOA TOÁN - TIN</span>
-              <span class="text-slate-400 font-light">•</span>
-              <span class="text-slate-700">TNUS</span>
-            </h1>
+          <div class="flex items-center space-x-2.5 shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-[#12345A] text-white flex items-center justify-center text-xs shadow-2xs shrink-0 hidden sm:flex">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <div class="leading-tight">
+              <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-[#12345A] uppercase whitespace-nowrap shrink-0 flex items-center gap-1.5" title="TNUS Computer Lab Management System • Khoa Toán - Tin, Trường Đại học Khoa học">
+                <span>TNUS COMPUTER LAB</span>
+                <span class="text-slate-300 font-light hidden md:inline">•</span>
+                <span class="text-[#1976D2] font-bold hidden md:inline">KHOA TOÁN - TIN</span>
+              </h1>
+            </div>
           </div>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0" title="Kết nối đồng bộ dữ liệu trực tuyến">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>Online
           </span>
         </div>
 
         <!-- Phân quyền nhanh & Thông tin tài khoản -->
         <div class="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+          <!-- Nút Thông báo Hệ thống (Dữ liệu cảnh báo thực tế) -->
+          <div class="relative">
+            <button id="btn-header-notifications" onclick="window.toggleHeaderNotifications && window.toggleHeaderNotifications()" class="relative h-8 w-8 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1976D2] border border-slate-200 hover:border-blue-300 rounded-lg flex items-center justify-center transition shadow-2xs cursor-pointer" title="Thông báo & Cảnh báo hệ thống">
+              <i class="fa-regular fa-bell text-sm"></i>
+              <span id="header-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">0</span>
+            </button>
+            <div id="header-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-[#12345A] text-white flex items-center justify-between">
+                <span class="text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-bell text-amber-300"></i>Thông báo hệ thống</span>
+                <span id="header-notif-summary" class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full font-semibold">Đang cập nhật</span>
+              </div>
+              <div id="header-notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
+                <div class="p-4 text-center text-slate-400">Không có cảnh báo mới</div>
+              </div>
+              <div class="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <button onclick="document.getElementById('header-notif-dropdown').classList.add('hidden'); window.switchTab('maintenance');" class="font-bold text-[#1976D2] hover:underline">Xem Bảo trì & Sự cố</button>
+                <button onclick="document.getElementById('header-notif-dropdown').classList.add('hidden');" class="text-slate-500 hover:text-slate-800 font-semibold">Đóng</button>
+              </div>
+            </div>
+          </div>
           <!-- Các nút sao lưu & khôi phục dữ liệu (Segmented Toolbar Group) -->
           <div id="header-backup-controls" class="hidden md:inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/90 p-0.5 shadow-2xs">
             <button id="btn-export-json" title="Xuất file JSON sao lưu dữ liệu toàn hệ thống" class="h-7 px-2.5 flex items-center gap-1.5 rounded-md text-xs font-semibold text-slate-700 hover:text-blue-700 hover:bg-white transition cursor-pointer">
@@ -233,8 +286,23 @@
       </header>
 
       <!-- KHUNG HIỂN THỊ CÁC TAB NỘI DUNG (SCROLLABLE VIEWPORT) -->
-      <main class="flex-grow p-5 overflow-y-auto">
+      <main class="flex-grow p-5 overflow-y-auto flex flex-col">
         
+        <!-- BREADCRUMB CHUẨN HÓA -->
+        <div id="main-breadcrumb-bar" class="mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-white rounded-xl border border-slate-200/80 shadow-2xs text-xs">
+          <div class="flex items-center gap-2 text-slate-500 font-medium">
+            <button onclick="window.switchTab('dashboard')" class="hover:text-[#1976D2] transition flex items-center gap-1.5 font-semibold text-[#12345A]">
+              <i class="fa-solid fa-house text-[11px]"></i>
+              <span>TNUS Computer Lab</span>
+            </button>
+            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+            <span id="breadcrumb-current-section" class="font-bold text-[#1976D2]">Dashboard Tổng quan</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-500">
+            <span class="font-medium">Khoa Toán - Tin • Trường Đại học Khoa học</span>
+          </div>
+        </div>
+
         <!-- DYNAMIC ROLE PERMISSION ALERT BANNER (ẨN ĐỂ GIAO DIỆN TỐI GIẢN, GỌN GÀNG) -->
         <div id="dynamic-role-alert-banner" class="hidden"></div>
         
@@ -386,6 +454,38 @@
               </div>
             </div>
 
+          </div>
+
+          <!-- 2B. DẢI CHỈ SỐ CHI TIẾT TRẠNG THÁI 104 THIẾT BỊ (ĐỒNG BỘ NGUỒN THỰC TẾ) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 uppercase">Máy Hoạt Động Tốt</div>
+                <div class="text-xl font-black text-emerald-600 mt-0.5"><span id="kpi-strip-good">0</span> <span class="text-xs font-semibold text-slate-400">máy</span></div>
+              </div>
+              <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-check"></i></span>
+            </div>
+            <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 uppercase">Máy Đang Sử Dụng</div>
+                <div class="text-xl font-black text-[#1976D2] mt-0.5"><span id="kpi-strip-inuse">0</span> <span class="text-xs font-semibold text-slate-400">máy</span></div>
+              </div>
+              <span class="w-9 h-9 rounded-lg bg-blue-50 text-[#1976D2] flex items-center justify-center text-sm"><i class="fa-solid fa-display"></i></span>
+            </div>
+            <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 uppercase">Máy Cần Kiểm Tra</div>
+                <div class="text-xl font-black text-amber-600 mt-0.5"><span id="kpi-strip-warning">0</span> <span class="text-xs font-semibold text-slate-400">máy</span></div>
+              </div>
+              <span class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+            <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 uppercase">Máy Đang Hỏng</div>
+                <div class="text-xl font-black text-rose-600 mt-0.5"><span id="kpi-strip-broken">0</span> <span class="text-xs font-semibold text-slate-400">máy</span></div>
+              </div>
+              <span class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-circle-exclamation"></i></span>
+            </div>
           </div>
 
           <!-- 3. KHỐI GIÁM SÁT 4 PHÒNG MÁY TRỰC QUAN (LIVE LAB MONITOR CARDS) -->
@@ -675,6 +775,51 @@
 
           </div>
 
+          <!-- 4B. HÀNG BIỂU ĐỒ PHÂN TÍCH VẬN HÀNH & SỰ CỐ (100% DỮ LIỆU THỰC TẾ) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Biểu đồ tỷ lệ sử dụng phòng máy -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <div>
+                  <h3 class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">Tỷ Lệ Sử Dụng Phòng Máy</h3>
+                  <p class="text-[11px] text-slate-500">Số ca thực hành theo từng phòng (TKB thực tế)</p>
+                </div>
+                <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#1976D2] flex items-center justify-center text-xs"><i class="fa-solid fa-chart-simple"></i></span>
+              </div>
+              <div class="relative h-56">
+                <canvas id="chart-lab-utilization"></canvas>
+              </div>
+            </div>
+
+            <!-- Biểu đồ thống kê sự cố và bảo trì -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <div>
+                  <h3 class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">Thống Kê Sự Cố & Bảo Trì</h3>
+                  <p class="text-[11px] text-slate-500">Phân loại theo tiến độ xử lý phiếu thực tế</p>
+                </div>
+                <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+              </div>
+              <div class="relative h-56">
+                <canvas id="chart-maintenance-stats"></canvas>
+              </div>
+            </div>
+
+            <!-- Biểu đồ biến động thiết bị & ca học theo thời gian -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <div>
+                  <h3 class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">Biến Động Vận Hành Theo Ngày</h3>
+                  <p class="text-[11px] text-slate-500">Tổng hợp ca thực hành & sự cố theo ngày</p>
+                </div>
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chart-line"></i></span>
+              </div>
+              <div class="relative h-56">
+                <canvas id="chart-activity-trend"></canvas>
+              </div>
+            </div>
+          </div>
+
           <!-- 5. KHỐI HOẠT ĐỘNG THỜI GIAN THỰC & CẢNH BÁO BẢO TRÌ -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             
@@ -720,6 +865,48 @@
 
               <!-- Danh sách sự cố -->
               <div id="dashboard-recent-incidents" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                <!-- Render tự động bởi JS -->
+              </div>
+            </div>
+
+            <!-- Cột 3: Danh sách thiết bị cần bảo trì -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2.5">
+                <div class="flex items-center space-x-2">
+                  <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-computer"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-extrabold text-sm text-slate-800">Danh Sách Thiết Bị Cần Bảo Trì</h3>
+                    <p class="text-[11px] text-slate-500">Các máy đang ở trạng thái Cần kiểm tra hoặc Hỏng</p>
+                  </div>
+                </div>
+                <button onclick="document.querySelector('[data-tab=computers]').click()" class="text-xs text-blue-600 hover:underline font-bold flex items-center gap-1">
+                  Xem thiết bị <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+              </div>
+              <div id="dashboard-maintenance-devices" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <!-- Render tự động bởi JS -->
+              </div>
+            </div>
+
+            <!-- Cột 4: Nhật ký hoạt động gần đây -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2.5">
+                <div class="flex items-center space-x-2">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-extrabold text-sm text-slate-800">Nhật Ký Hoạt Động Gần Đây</h3>
+                    <p class="text-[11px] text-slate-500">Các thao tác quản trị và vận hành hệ thống mới nhất</p>
+                  </div>
+                </div>
+                <button onclick="window.openAdminSubSection ? window.openAdminSubSection('logs') : null" class="text-xs text-blue-600 hover:underline font-bold flex items-center gap-1">
+                  Nhật ký đầy đủ <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+              </div>
+              <div id="dashboard-recent-logs" class="space-y-2 max-h-64 overflow-y-auto pr-1">
                 <!-- Render tự động bởi JS -->
               </div>
             </div>
@@ -1789,6 +1976,28 @@
 
 
 </section>
+
+        <!-- ==================== TAB 7: BÁO CÁO – THỐNG KÊ TỔNG HỢP ==================== -->
+        <section id="tab-pane-reports" class="tab-content-panel hidden space-y-5">
+          <div id="reports-module-container">
+            <!-- Render động 100% từ dữ liệu thực tế bởi window.renderReportsModule() -->
+          </div>
+        </section>
+
+        <!-- FOOTER CHUẨN HÓA HỆ THỐNG -->
+        <footer id="app-main-footer" class="mt-auto pt-6 pb-2">
+          <div class="bg-white border border-slate-200/90 rounded-2xl px-4 sm:px-6 py-3.5 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span class="font-extrabold text-[#12345A]">TNUS COMPUTER LAB MANAGEMENT SYSTEM</span>
+              <span class="text-slate-300 hidden sm:inline">•</span>
+              <span class="font-semibold text-[#1976D2]">Khoa Toán - Tin, Trường Đại học Khoa học</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-3 text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono font-bold border border-slate-200">v3.2 Enterprise</span>
+              <span class="text-slate-500">Hỗ trợ kỹ thuật: <strong class="text-slate-800">ThS. Trịnh Minh Phú</strong> (<span class="font-mono text-[#1976D2] font-semibold">0975.090.666</span>)</span>
+            </div>
+          </div>
+        </footer>
 
       </main>
     </div>

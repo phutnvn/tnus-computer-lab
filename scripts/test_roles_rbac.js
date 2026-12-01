@@ -75,8 +75,8 @@ vm.runInContext(code, context);
 
 context.loadState();
 
-console.log('Testing permission check for all 6 roles:');
-const roles = ['super_admin', 'admin', 'lab_manager', 'teacher', 'lab_staff', 'student'];
+console.log('Testing permission check for all 4 standard roles:');
+const roles = ['admin', 'lab_manager', 'teacher', 'student'];
 const permissions = [
   'simulation.view', 'simulation.manage',
   'computers.view', 'computers.create', 'computers.edit', 'computers.delete',
@@ -86,7 +86,7 @@ const permissions = [
 ];
 
 roles.forEach(role => {
-  context.window.directTestRole(role, 'dashboard');
+  context.window.appState.currentUser = { id: 'TEST', name: 'Test User', role };
   let allowedCount = 0;
   permissions.forEach(p => {
     const isAllowed = context.window.checkPermission(p, 'test action', false);
