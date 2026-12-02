@@ -71,8 +71,9 @@ const INITIAL_LABS = [
     "manager": "ThS. Trịnh Minh Phú",
     "phone": "0975.090.666",
     "status": "Đang hoạt động",
-    "rows": 4,
-    "cols": 6,
+    "rows": 6,
+    "cols": 4,
+    "layoutNote": "Bố cục thực tế: 6 hàng × (1 máy dãy trái + lối đi giữa + 3 máy dãy phải), màn hình tương tác trung tâm, 2 cửa xanh lá hành lang trái, cửa sổ rèm cam/nâu bên phải",
     "specs": {
       "type": "Đồng bộ Dell OptiPlex",
       "cpu": "Intel Core i5-10505 (3.20GHz up to 4.60GHz, 6 nhân 12 luồng)",
@@ -94,8 +95,9 @@ const INITIAL_LABS = [
     "manager": "ThS. Trịnh Minh Phú",
     "phone": "0975.090.666",
     "status": "Đang hoạt động",
-    "rows": 4,
-    "cols": 6,
+    "rows": 6,
+    "cols": 4,
+    "layoutNote": "Bố cục thực tế: 6 hàng × (1 máy dãy trái + lối đi giữa + 3 máy dãy phải), màn hình tương tác trung tâm, 2 cửa xanh lá hành lang trái, cửa sổ rèm cam/nâu bên phải",
     "specs": {
       "type": "Đồng bộ Dell OptiPlex",
       "cpu": "Intel Core i5-10505 (3.20GHz up to 4.60GHz, 6 nhân 12 luồng)",
