@@ -26,6 +26,7 @@ window.saveStateToLocalStorage = function() {
       schedules: window.appState.schedules,
       maintenance: window.appState.maintenance,
       users: window.appState.users,
+      deletedUserIds: window.appState.deletedUserIds || [],
       roles: window.appState.roles,
       rolePermissions: window.appState.rolePermissions,
       currentUser: window.appState.currentUser,
@@ -101,7 +102,10 @@ function loadState() {
       window.appState.rolePermissions.student = [...DEFAULT_ROLE_PERMISSIONS.student];
 
       // 3. Đồng bộ danh sách tài khoản (USERS)
-      if (parsed.users && Array.isArray(parsed.users) && parsed.users.length > 0) {
+      window.appState.deletedUserIds = Array.isArray(parsed.deletedUserIds) ? parsed.deletedUserIds : [];
+      const deletedSet = new Set(window.appState.deletedUserIds.map(x => String(x).toLowerCase()));
+
+      if (parsed.users && Array.isArray(parsed.users)) {
         window.appState.users = parsed.users;
         // Chuyển đổi mọi vai trò super_admin cũ sang admin chuẩn
         window.appState.users.forEach(u => {
@@ -126,16 +130,18 @@ function loadState() {
           rootAdmin.status = 'active';
         }
 
-        // Đồng bộ tài khoản Quản lý phòng máy (Trịnh Thị Linh - @linhtt)
-        let managerUser = window.appState.users.find(u => u.username === 'linhtt' || u.id === 'USR-02');
-        if (!managerUser) {
-          managerUser = { ...INITIAL_USERS[1] };
-          window.appState.users.splice(1, 0, managerUser);
-        } else {
-          managerUser.name = 'Trịnh Thị Linh';
-          managerUser.role = 'lab_manager';
-          managerUser.roleName = 'Quản lý phòng máy';
-          if (!managerUser.department) managerUser.department = 'Tổ Quản trị Phòng máy - Khoa Toán - Tin';
+        // Đồng bộ tài khoản Quản lý phòng máy (Trịnh Thị Linh - @linhtt) nếu chưa bị Admin xóa
+        if (!deletedSet.has('usr-02') && !deletedSet.has('linhtt')) {
+          let managerUser = window.appState.users.find(u => u.username === 'linhtt' || u.id === 'USR-02');
+          if (!managerUser) {
+            managerUser = { ...INITIAL_USERS[1] };
+            window.appState.users.splice(1, 0, managerUser);
+          } else {
+            managerUser.name = 'Trịnh Thị Linh';
+            managerUser.role = 'lab_manager';
+            managerUser.roleName = 'Quản lý phòng máy';
+            if (!managerUser.department) managerUser.department = 'Tổ Quản trị Phòng máy - Khoa Toán - Tin';
+          }
         }
 
         // Xóa bỏ vĩnh viễn các tài khoản giảng viên mặc định cũ (toannv, anhnt / anhnth ThS. Nguyễn Tuấn Anh)
@@ -143,9 +149,7 @@ function loadState() {
           window.appState.users = window.appState.users.filter(u => {
             if (!u) return false;
             if (u.role === 'lab_staff' || u.username === 'ktvlab') return false;
-            // Xóa bỏ hoàn toàn tài khoản toannv
             if (u.username === 'toannv') return false;
-            // Xóa bỏ vĩnh viễn tài khoản mặc định cũ ThS. Nguyễn Tuấn Anh (anhnt / anhnth)
             if (u.username === 'anhnt' || u.username === 'anhnth') {
               if (u.name === 'ThS. Nguyễn Tuấn Anh' || (u.phone && u.phone.includes('0983.123.456')) || (u.email && u.email.includes('anhnt@tnus.edu.vn'))) {
                 return false;
@@ -155,26 +159,29 @@ function loadState() {
           });
         }
 
-        // Đồng bộ chuẩn hóa tài khoản Giảng viên chuẩn (Trịnh Anh Thư - @thuta)
-        let teacherUser = window.appState.users.find(u => u.username === 'thuta' || (u.role === 'teacher' && u.name && u.name.includes('Anh Thư')));
-        if (!teacherUser) {
-          // Bổ sung tài khoản Giảng viên chuẩn thuta nếu chưa có trong danh sách
-          window.appState.users.push({ ...INITIAL_USERS[2] });
-        } else {
-          teacherUser.username = 'thuta';
-          teacherUser.name = 'Trịnh Anh Thư';
-          teacherUser.role = 'teacher';
-          teacherUser.roleName = 'Giảng viên';
-          teacherUser.department = 'Bộ môn Tin học - Khoa Toán - Tin, TNUS';
-          teacherUser.email = 'thuta@tnus.edu.vn';
-          if (!teacherUser.initialPassword) teacherUser.initialPassword = 'Tnus@2026';
-          if (!teacherUser.status) teacherUser.status = 'active';
+        // Đồng bộ chuẩn hóa tài khoản Giảng viên chuẩn (Trịnh Anh Thư - @thuta) nếu chưa bị Admin xóa
+        if (!deletedSet.has('usr-03') && !deletedSet.has('thuta')) {
+          let teacherUser = window.appState.users.find(u => u.username === 'thuta' || (u.role === 'teacher' && u.name && u.name.includes('Anh Thư')));
+          if (!teacherUser) {
+            window.appState.users.push({ ...INITIAL_USERS[2] });
+          } else {
+            teacherUser.username = 'thuta';
+            teacherUser.name = 'Trịnh Anh Thư';
+            teacherUser.role = 'teacher';
+            teacherUser.roleName = 'Giảng viên';
+            teacherUser.department = 'Bộ môn Tin học - Khoa Toán - Tin, TNUS';
+            teacherUser.email = 'thuta@tnus.edu.vn';
+            if (!teacherUser.initialPassword) teacherUser.initialPassword = 'Tnus@2026';
+            if (!teacherUser.status) teacherUser.status = 'active';
+          }
         }
 
-        // Đồng bộ tài khoản Sinh viên / Khách (student)
-        let studentUser = window.appState.users.find(u => u.username === 'student' || u.role === 'student');
-        if (!studentUser) {
-          window.appState.users.push({ ...INITIAL_USERS[3] });
+        // Đồng bộ tài khoản Sinh viên / Khách (student) nếu chưa bị Admin xóa
+        if (!deletedSet.has('usr-04') && !deletedSet.has('student')) {
+          let studentUser = window.appState.users.find(u => u.username === 'student' || u.role === 'student');
+          if (!studentUser) {
+            window.appState.users.push({ ...INITIAL_USERS[3] });
+          }
         }
 
         // Chuẩn hóa mật khẩu khởi tạo cho các tài khoản hiện có
@@ -2333,6 +2340,13 @@ window.showAddUserModal = function() {
     if (result.isConfirmed && result.value) {
       const newUser = result.value;
       if (!Array.isArray(window.appState.users)) window.appState.users = [];
+      if (Array.isArray(window.appState.deletedUserIds)) {
+        const cleanU = (newUser.username || '').toLowerCase().replace(/^@+/, '');
+        window.appState.deletedUserIds = window.appState.deletedUserIds.filter(x => {
+          const lx = String(x).toLowerCase();
+          return lx !== cleanU && lx !== String(newUser.id || '').toLowerCase();
+        });
+      }
       window.appState.users.push(newUser);
       window.saveStateToLocalStorage();
       window.logUserActivity('Thêm tài khoản', `Tạo tài khoản mới ${newUser.name} (@${newUser.username}) với vai trò ${newUser.roleName}`);
@@ -2708,6 +2722,16 @@ window.deleteUser = function(userId) {
     confirmButtonColor: '#ef4444'
   }).then(res => {
     if (res.isConfirmed) {
+      if (!Array.isArray(window.appState.deletedUserIds)) {
+        window.appState.deletedUserIds = [];
+      }
+      const cleanUname = (user.username || '').toLowerCase().replace(/^@+/, '');
+      if (userId && !window.appState.deletedUserIds.includes(userId)) {
+        window.appState.deletedUserIds.push(userId);
+      }
+      if (cleanUname && !window.appState.deletedUserIds.includes(cleanUname)) {
+        window.appState.deletedUserIds.push(cleanUname);
+      }
       window.appState.users = window.appState.users.filter(u => u.id !== userId);
       window.saveStateToLocalStorage();
       window.logUserActivity('Xóa tài khoản', `Xóa tài khoản ${user.name} (@${user.username}) khỏi hệ thống`, 'users', 'WARNING');
@@ -3270,6 +3294,7 @@ window.resetUsersToDefault = function() {
     confirmButtonColor: '#2563eb'
   }).then(res => {
     if (res.isConfirmed) {
+      window.appState.deletedUserIds = [];
       window.appState.users = JSON.parse(JSON.stringify(INITIAL_USERS));
       window.appState.currentUser = window.appState.users[0];
       window.saveStateToLocalStorage();
