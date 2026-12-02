@@ -10172,7 +10172,7 @@ class LabSimulation {
     const isPartitionRoom = (lab.id === 'PM1' || lab.id === 'PM2');
     const isInteractiveRoom = (lab.id === 'PM3' || lab.id === 'PM4');
     const roomWidth = (lab.id === 'PM1' || lab.id === 'PM2') ? 1120 : 1040;
-    const roomHeight = lab.id === 'PM2' ? 880 : (lab.id === 'PM1' ? 700 : 760);
+    const roomHeight = (lab.id === 'PM1' || lab.id === 'PM2') ? 700 : 760;
 
     // Tính toán số liệu thống kê chế độ xem
     const activeComps = labComputers.filter(c => c.powerState === 'on');
@@ -10342,44 +10342,12 @@ class LabSimulation {
         deskStyle: 'partition'
       });
     } else if (lab.id === 'PM2') {
-      const asusComputers = labComputers.slice(0, 20);
-      const fptRow5 = labComputers.slice(20, 25); // PM2-021 -> PM2-025 (Hàng 5)
-      const fptRow6 = labComputers.slice(25, 26); // PM2-026 (Hàng 6 cuối phòng gần Tủ Rack)
-
-      html += `
-        <div class="mb-3">
-          <div class="flex items-center space-x-2 mb-2 pb-1 border-b border-slate-200 dark:border-slate-700">
-            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-bold">KHU VỰC A</span>
-            <span class="text-xs text-slate-500 font-medium">20 Máy trạm Asus Pro (4 hàng đầu × [2 trái | Lối đi | 4 phải] = 20 máy • PM2-001 → PM2-020)</span>
-          </div>
-          ${this.renderAisleLayout(asusComputers, { leftCols: 2, rightCols: 4, deskStyle: 'partition' })}
-        </div>
-
-        <div class="mt-3 pt-2.5 border-t-2 border-dashed border-slate-300 dark:border-slate-700">
-          <div class="flex items-center space-x-2 mb-2 pb-1">
-            <span class="px-2 py-0.5 bg-slate-200 text-slate-800 rounded text-xs font-bold">KHU VỰC B</span>
-            <span class="text-xs text-slate-500 font-medium">06 Máy đồng bộ FPT Elead (Hàng 5: 2 | Lối đi | 4 + Hàng 6: PM2-026 gần Tủ Rack)</span>
-          </div>
-          ${this.renderAisleLayout(fptRow5, { leftCols: 2, rightCols: 4, startRowIndex: 5, deskStyle: 'partition' })}
-          ${fptRow6.length > 0 ? `
-            <div class="grid items-stretch gap-3 mt-2.5" style="grid-template-columns: 2fr 44px 4fr;">
-              <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/40 flex items-center justify-center text-[10px] text-slate-400 italic relative">
-                <span class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center shadow" title="Hàng 6">H6</span>
-                Khoảng trống cuối dãy trái
-              </div>
-              <div class="flex flex-col items-center justify-center border-x border-dashed border-slate-300 bg-slate-50/80 rounded-lg text-[8px] font-bold text-slate-400 tracking-widest select-none">
-                <span style="writing-mode: vertical-rl;">LỐI ĐI</span>
-              </div>
-              <div class="grid grid-cols-4 gap-2 p-2 rounded-xl bg-amber-50/50 border-2 border-amber-200/90 shadow-2xs items-center">
-                ${this.renderWorkstationCard(fptRow6[0])}
-                <div class="col-span-3 flex items-center justify-center text-[10px] text-slate-500 font-semibold italic">
-                  <i class="fa-solid fa-server mr-1.5 text-slate-400"></i>Vị trí cuối phòng cạnh Tủ mạng Rack
-                </div>
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `;
+      html += this.renderAisleLayout(labComputers, {
+        sectionTitle: 'Dãy máy PM2 từ trên xuống dưới ([2 trái | Lối đi | 4 phải] • PM2-001→020 Asus Pro, PM2-021→026 FPT Elead)',
+        leftCols: 2,
+        rightCols: 4,
+        deskStyle: 'partition'
+      });
     } else if (lab.id === 'PM3' || lab.id === 'PM4') {
       html += this.renderAisleLayout(labComputers, {
         sectionTitle: 'Dãy máy Dell OptiPlex đồng bộ (6 hàng × [1 trái | Lối đi | 3 phải] = 24 máy • Bàn mở không vách ngăn)',
