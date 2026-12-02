@@ -1847,6 +1847,8 @@ window.updateUserKPIs = function() {
 
 // Hàm sao chép thông tin tài khoản để bàn giao cho Giảng viên / Cán bộ
 window.copyUserCredentials = function(userId) {
+  if (typeof window.checkPermission === 'function' && !window.checkPermission('manage_users', 'Sao chép thông tin đăng nhập tài khoản')) return;
+
   const user = (window.appState.users || []).find(u => u.id === userId);
   if (!user) return;
 
@@ -2578,8 +2580,9 @@ window.showEditUserModal = function(userId) {
       user.phone = val.phone;
       user.status = val.status;
       if (val.newPass) {
+        user.salt = user.salt || 'TNUS_KHOA_TOAN_TIN_2026';
         user.initialPassword = val.newPass;
-        user.passwordHash = typeof hashPassword === 'function' ? hashPassword(val.newPass, user.salt || 'TNUS_KHOA_TOAN_TIN_2026') : 'hashed_' + val.newPass;
+        user.passwordHash = typeof hashPassword === 'function' ? hashPassword(val.newPass, user.salt) : 'hashed_' + val.newPass;
         user.failedLogins = 0;
       }
       if (user.status === 'active') {
@@ -8420,9 +8423,10 @@ window.resetUserPassword = function(userId) {
     confirmButtonColor: '#7c3aed'
   }).then(res => {
     if (res.isConfirmed) {
+      target.salt = target.salt || 'TNUS_KHOA_TOAN_TIN_2026';
       target.initialPassword = defaultPass;
       target.passwordHash = (typeof hashPassword === 'function')
-        ? hashPassword(defaultPass, target.salt || 'TNUS_KHOA_TOAN_TIN_2026')
+        ? hashPassword(defaultPass, target.salt)
         : defaultPass;
       target.failedLogins = 0;
       target.status = 'active';
