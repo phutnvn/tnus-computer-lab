@@ -644,8 +644,8 @@ class LabSimulation {
     
     const isPartitionRoom = (lab.id === 'PM1' || lab.id === 'PM2');
     const isInteractiveRoom = (lab.id === 'PM3' || lab.id === 'PM4');
-    const roomWidth = 1040;
-    const roomHeight = lab.id === 'PM2' ? 820 : 760;
+    const roomWidth = lab.id === 'PM1' ? 1120 : 1040;
+    const roomHeight = lab.id === 'PM2' ? 820 : (lab.id === 'PM1' ? 700 : 760);
 
     // Tính toán số liệu thống kê chế độ xem
     const activeComps = labComputers.filter(c => c.powerState === 'on');
@@ -809,9 +809,9 @@ class LabSimulation {
     // Render theo cấu trúc riêng của từng phòng
     if (lab.id === 'PM1') {
       html += this.renderAisleLayout(labComputers, {
-        sectionTitle: 'Dãy máy FPT Elead đồng bộ (6 hàng × [2 trái | Lối đi | 3 phải] = 30 máy)',
+        sectionTitle: 'Dãy máy FPT Elead đồng bộ (5 hàng × [2 trái | Lối đi | 4 phải] = 30 máy)',
         leftCols: 2,
-        rightCols: 3,
+        rightCols: 4,
         deskStyle: 'partition'
       });
     } else if (lab.id === 'PM2') {
