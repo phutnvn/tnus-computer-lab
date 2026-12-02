@@ -16,8 +16,9 @@ const INITIAL_LABS = [
     "manager": "ThS. Trịnh Minh Phú",
     "phone": "0975.090.666",
     "status": "Đang hoạt động",
-    "rows": 5,
-    "cols": 6,
+    "rows": 6,
+    "cols": 5,
+    "layoutNote": "Bố cục thực tế: 6 hàng × (2 máy dãy trái + lối đi giữa + 3 máy dãy phải), 2 cửa xanh lá hành lang trái, cửa sổ rèm nâu bên phải",
     "specs": {
       "type": "Đồng bộ FPT Elead",
       "cpu": "Intel Core i5-14400 (2.50GHz up to 4.70GHz, 10 nhân 16 luồng)",

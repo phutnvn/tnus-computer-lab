@@ -2402,8 +2402,9 @@ const INITIAL_LABS = [
     "manager": "ThS. Trịnh Minh Phú",
     "phone": "0975.090.666",
     "status": "Đang hoạt động",
-    "rows": 5,
-    "cols": 6,
+    "rows": 6,
+    "cols": 5,
+    "layoutNote": "Bố cục thực tế: 6 hàng × (2 máy dãy trái + lối đi giữa + 3 máy dãy phải), 2 cửa xanh lá hành lang trái, cửa sổ rèm nâu bên phải",
     "specs": {
       "type": "Đồng bộ FPT Elead",
       "cpu": "Intel Core i5-14400 (2.50GHz up to 4.70GHz, 10 nhân 16 luồng)",
@@ -10168,12 +10169,13 @@ class LabSimulation {
     
     let roomWidth = 960;
     let roomHeight = 610;
+    const isRealAisleRoom = (lab.id === 'PM1' || lab.id === 'PM2');
     if (lab.id === 'PM1') {
-      roomWidth = 960;
-      roomHeight = 610;
+      roomWidth = 1040;
+      roomHeight = 760;
     } else if (lab.id === 'PM2') {
-      roomWidth = 960;
-      roomHeight = 630;
+      roomWidth = 1040;
+      roomHeight = 820;
     } else {
       roomWidth = 960;
       roomHeight = 560;
@@ -10187,47 +10189,90 @@ class LabSimulation {
     const amps = (totalWatts / 220).toFixed(1);
 
     let html = `
-      <div class="relative bg-white dark:bg-slate-850 rounded-2xl border-4 border-slate-300 dark:border-slate-700 shadow-2xl p-5" 
+      <div class="relative bg-white dark:bg-slate-850 rounded-2xl border-4 border-slate-300 dark:border-slate-700 shadow-2xl ${isRealAisleRoom ? 'px-9 py-6' : 'p-5'}" 
            style="width: ${roomWidth}px; min-height: ${roomHeight}px;">
         
-        <!-- CỬA RA VÀO PHÒNG MÁY -->
-        <div class="absolute -top-3.5 left-14 bg-amber-100 border-2 border-amber-600 px-3 py-1 rounded text-[10px] font-bold text-amber-900 flex items-center shadow-md">
-          <i class="fa-solid fa-door-open mr-1.5 text-amber-700"></i>CỬA CHÍNH • HÀNH LANG TẦNG 5, NHÀ A1
-        </div>
-
-        <!-- CỬA THOÁT HIỂM / CỬA PHỤ -->
-        <div class="absolute -bottom-3.5 right-14 bg-slate-200 border-2 border-slate-500 px-3 py-1 rounded text-[10px] font-bold text-slate-800 flex items-center shadow-md">
-          <i class="fa-solid fa-door-closed mr-1.5 text-slate-600"></i>CỬA PHỤ THOÁT HIỂM
-        </div>
-
-        <!-- BÌNH PCCC CỨU HỎA -->
-        <div class="absolute -bottom-3.5 left-14 bg-rose-50 border-2 border-rose-500 px-2.5 py-0.5 rounded text-[9px] font-bold text-rose-800 flex items-center shadow-md">
-          <i class="fa-solid fa-fire-extinguisher mr-1 text-rose-600"></i>BÌNH PCCC CO2
-        </div>
-
-        <!-- ĐIỀU HÒA KHÔNG KHÍ 1 & 2 -->
-        <div class="absolute top-4 left-6 bg-cyan-50 border border-cyan-300 px-2 py-1 rounded text-[9px] font-semibold text-cyan-800 shadow-sm flex items-center">
-          <i class="fa-solid fa-wind mr-1 text-cyan-500 animate-pulse"></i>ĐIỀU HÒA 01 (24°C)
-        </div>
-        <div class="absolute top-4 right-6 bg-cyan-50 border border-cyan-300 px-2 py-1 rounded text-[9px] font-semibold text-cyan-800 shadow-sm flex items-center">
-          <i class="fa-solid fa-wind mr-1 text-cyan-500 animate-pulse"></i>ĐIỀU HÒA 02 (24°C)
-        </div>
-
-        <!-- TỦ RACK MẠNG SERVER & SWITCH -->
-        <div class="absolute top-14 right-6 w-36 bg-slate-800 text-white rounded-lg p-2 border-2 border-slate-600 shadow-lg text-[10px] z-10">
-          <div class="flex items-center justify-between border-b border-slate-700 pb-1 mb-1 font-bold text-blue-300">
-            <span><i class="fa-solid fa-server mr-1"></i>TỦ MẠNG RACK</span>
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        ${isRealAisleRoom ? `
+          <!-- KIẾN TRÚC THỰC TẾ PM1 & PM2 (THEO ẢNH CHỤP TẦNG 5 - NHÀ A1) -->
+          <!-- TƯỜNG TRÁI: 2 CỬA RA VÀO HÀNH LANG KHUNG XANH LÁ -->
+          <div class="absolute top-36 -left-4 bg-emerald-100 border-2 border-emerald-700 px-2 py-2.5 rounded-md text-[9px] font-extrabold text-emerald-900 shadow-md flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Cửa chính phía trước (khung xanh lá)">
+            <i class="fa-solid fa-door-open text-emerald-700"></i>
+            <span>CỬA CHÍNH 1</span>
           </div>
-          <div class="text-[9px] text-slate-300 space-y-0.5">
-            <div>Cisco Catalyst 2960X</div>
-            <div>Router Fortinet • Gateway</div>
-            <div class="text-emerald-400 font-semibold flex items-center justify-between">
-              <span>Online 1 Gbps</span>
-              <span class="font-mono text-[8px] bg-slate-700 px-1 rounded">192.168.1.1</span>
+          <div class="absolute bottom-24 -left-4 bg-emerald-100 border-2 border-emerald-700 px-2 py-2.5 rounded-md text-[9px] font-extrabold text-emerald-900 shadow-md flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Cửa phụ phía sau (khung xanh lá)">
+            <i class="fa-solid fa-door-open text-emerald-700"></i>
+            <span>CỬA VÀO 2</span>
+          </div>
+
+          <!-- TƯỜNG PHẢI: CỬA SỔ LỚN RÈM NÂU VÀNG + ĐIỀU HÒA + QUẠT -->
+          <div class="absolute top-32 -right-3.5 w-3 h-44 bg-amber-200 border-2 border-amber-700 rounded-sm shadow-sm flex items-center justify-center" title="Cửa sổ lớn rèm dọc nâu vàng">
+            <span class="text-[7px] font-bold text-amber-900" style="writing-mode: vertical-rl;">CỬA SỔ • RÈM NÂU</span>
+          </div>
+          <div class="absolute bottom-36 -right-3.5 w-3 h-40 bg-amber-200 border-2 border-amber-700 rounded-sm shadow-sm flex items-center justify-center" title="Cửa sổ rèm dọc nâu vàng">
+            <span class="text-[7px] font-bold text-amber-900" style="writing-mode: vertical-rl;">CỬA SỔ • RÈM NÂU</span>
+          </div>
+
+          <!-- BÌNH PCCC CỨU HỎA -->
+          <div class="absolute -bottom-3.5 left-12 bg-rose-50 border-2 border-rose-500 px-2.5 py-0.5 rounded text-[9px] font-bold text-rose-800 flex items-center shadow-md">
+            <i class="fa-solid fa-fire-extinguisher mr-1 text-rose-600"></i>BÌNH PCCC CO2
+          </div>
+
+          <!-- CAMERA & MÁY CHIẾU TREO TRẦN -->
+          <div class="absolute top-3 left-8 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded text-[9px] font-semibold text-slate-700 shadow-2xs flex items-center gap-1">
+            <i class="fa-solid fa-video text-blue-600"></i><span>Camera &amp; Máy chiếu trần</span>
+          </div>
+
+          <!-- ĐIỀU HÒA KHÔNG KHÍ & QUẠT TREO TƯỜNG PHẢI -->
+          <div class="absolute top-3 right-8 bg-cyan-50 border border-cyan-300 px-2 py-0.5 rounded text-[9px] font-semibold text-cyan-800 shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-wind text-cyan-500 animate-pulse"></i><span>ĐIỀU HÒA (24°C) • QUẠT TRẦN/TƯỜNG</span>
+          </div>
+
+          <!-- TỦ RACK MẠNG GÓC CUỐI PHÒNG PHẢI (ĐÚNG NHƯ ẢNH THỰC TẾ) -->
+          <div class="absolute bottom-3 right-6 w-36 bg-slate-800 text-white rounded-lg p-2 border-2 border-slate-600 shadow-lg text-[10px] z-10">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-1 mb-1 font-bold text-blue-300">
+              <span><i class="fa-solid fa-server mr-1"></i>TỦ MẠNG RACK</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <div class="text-[9px] text-slate-300 space-y-0.5">
+              <div>Cisco Switch • Gateway</div>
+              <div class="text-emerald-400 font-semibold flex items-center justify-between">
+                <span>Online 1 Gbps</span>
+                <span class="font-mono text-[8px] bg-slate-700 px-1 rounded">192.168.1.1</span>
+              </div>
             </div>
           </div>
-        </div>
+        ` : `
+          <!-- CỬA RA VÀO PHÒNG MÁY (PM3, PM4) -->
+          <div class="absolute -top-3.5 left-14 bg-amber-100 border-2 border-amber-600 px-3 py-1 rounded text-[10px] font-bold text-amber-900 flex items-center shadow-md">
+            <i class="fa-solid fa-door-open mr-1.5 text-amber-700"></i>CỬA CHÍNH • HÀNH LANG TẦNG 5, NHÀ A1
+          </div>
+          <div class="absolute -bottom-3.5 right-14 bg-slate-200 border-2 border-slate-500 px-3 py-1 rounded text-[10px] font-bold text-slate-800 flex items-center shadow-md">
+            <i class="fa-solid fa-door-closed mr-1.5 text-slate-600"></i>CỬA PHỤ THOÁT HIỂM
+          </div>
+          <div class="absolute -bottom-3.5 left-14 bg-rose-50 border-2 border-rose-500 px-2.5 py-0.5 rounded text-[9px] font-bold text-rose-800 flex items-center shadow-md">
+            <i class="fa-solid fa-fire-extinguisher mr-1 text-rose-600"></i>BÌNH PCCC CO2
+          </div>
+          <div class="absolute top-4 left-6 bg-cyan-50 border border-cyan-300 px-2 py-1 rounded text-[9px] font-semibold text-cyan-800 shadow-sm flex items-center">
+            <i class="fa-solid fa-wind mr-1 text-cyan-500 animate-pulse"></i>ĐIỀU HÒA 01 (24°C)
+          </div>
+          <div class="absolute top-4 right-6 bg-cyan-50 border border-cyan-300 px-2 py-1 rounded text-[9px] font-semibold text-cyan-800 shadow-sm flex items-center">
+            <i class="fa-solid fa-wind mr-1 text-cyan-500 animate-pulse"></i>ĐIỀU HÒA 02 (24°C)
+          </div>
+          <div class="absolute top-14 right-6 w-36 bg-slate-800 text-white rounded-lg p-2 border-2 border-slate-600 shadow-lg text-[10px] z-10">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-1 mb-1 font-bold text-blue-300">
+              <span><i class="fa-solid fa-server mr-1"></i>TỦ MẠNG RACK</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <div class="text-[9px] text-slate-300 space-y-0.5">
+              <div>Cisco Catalyst 2960X</div>
+              <div>Router Fortinet • Gateway</div>
+              <div class="text-emerald-400 font-semibold flex items-center justify-between">
+                <span>Online 1 Gbps</span>
+                <span class="font-mono text-[8px] bg-slate-700 px-1 rounded">192.168.1.1</span>
+              </div>
+            </div>
+          </div>
+        `}
 
         <!-- BANNER THÔNG TIN THEO CHẾ ĐỘ QUAN SÁT (OVERLAY BANNER) -->
         ${this.visualMode === 'network' ? `
@@ -10294,26 +10339,29 @@ class LabSimulation {
 
     // Render theo cấu trúc riêng của từng phòng
     if (lab.id === 'PM1') {
-      html += this.renderGridMatrix(labComputers, 5, 6, 'Dãy máy FPT Elead đồng bộ (30 máy)');
+      html += this.renderAisleLayout(
+        labComputers,
+        'Dãy máy FPT Elead đồng bộ (6 hàng × [2 trái | Lối đi | 3 phải] = 30 máy)'
+      );
     } else if (lab.id === 'PM2') {
       const asusComputers = labComputers.slice(0, 20);
       const fptComputers = labComputers.slice(20, 26);
-      
+
       html += `
-        <div class="mb-2.5">
-          <div class="flex items-center space-x-2 mb-1.5 pb-1 border-b border-slate-200 dark:border-slate-700">
+        <div class="mb-3">
+          <div class="flex items-center space-x-2 mb-2 pb-1 border-b border-slate-200 dark:border-slate-700">
             <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-bold">KHU VỰC A</span>
-            <span class="text-xs text-slate-500 font-medium">20 Máy trạm Asus Pro + Màn hình Dell P2419H IPS</span>
+            <span class="text-xs text-slate-500 font-medium">20 Máy trạm Asus Pro (4 hàng đầu × [2 dãy trái | Lối đi | 3 dãy phải])</span>
           </div>
-          ${this.renderGridMatrix(asusComputers, 4, 5)}
+          ${this.renderAisleLayout(asusComputers)}
         </div>
 
-        <div class="mt-3 pt-2 border-t-2 border-dashed border-slate-300 dark:border-slate-700">
-          <div class="flex items-center space-x-2 mb-1.5 pb-1">
+        <div class="mt-3 pt-2.5 border-t-2 border-dashed border-slate-300 dark:border-slate-700">
+          <div class="flex items-center space-x-2 mb-2 pb-1">
             <span class="px-2 py-0.5 bg-slate-200 text-slate-800 rounded text-xs font-bold">KHU VỰC B</span>
-            <span class="text-xs text-slate-500 font-medium">06 Máy đồng bộ FPT Elead dự phòng / hỗ trợ</span>
+            <span class="text-xs text-slate-500 font-medium">06 Máy đồng bộ FPT Elead (Cuối phòng, gần Tủ Rack)</span>
           </div>
-          ${this.renderGridMatrix(fptComputers, 1, 6)}
+          ${this.renderAisleLayout(fptComputers, '', 5)}
         </div>
       `;
     } else if (lab.id === 'PM3' || lab.id === 'PM4') {
@@ -10330,7 +10378,63 @@ class LabSimulation {
     this.bindWorkstationEvents();
   }
 
-  // Hàm tạo lưới bàn máy (Row x Col) với các chế độ hiển thị linh hoạt
+  // Bố cục thực tế theo ảnh chụp PM1 & PM2: Bàn 2 máy (trái) | Lối đi giữa | Bàn 3 máy (phải), có vách ngăn gỗ
+  renderAisleLayout(computers, sectionTitle = '', startRowIndex = 1) {
+    let html = '';
+    if (sectionTitle) {
+      html += `
+        <div class="text-[11px] font-semibold text-slate-500 mb-2 uppercase tracking-wide flex items-center">
+          <span class="mr-2">${sectionTitle}</span>
+          <div class="flex-grow h-px bg-slate-200 dark:bg-slate-700"></div>
+        </div>
+      `;
+    }
+
+    // Header chỉ dẫn 2 dãy & lối đi giữa
+    html += `
+      <div class="grid items-center gap-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400" style="grid-template-columns: 2fr 44px 3fr;">
+        <div class="text-center bg-emerald-50/70 text-emerald-800 border border-emerald-200/70 rounded py-0.5">Dãy Trái (Sát 2 cửa hành lang • 2 máy/bàn)</div>
+        <div class="text-center text-slate-400 text-[9px]">Lối đi</div>
+        <div class="text-center bg-amber-50/70 text-amber-800 border border-amber-200/70 rounded py-0.5">Dãy Phải (Sát cửa sổ rèm nâu • 3 máy/bàn)</div>
+      </div>
+      <div class="space-y-2.5">
+    `;
+
+    const perRow = 5; // 2 máy trái + 3 máy phải
+    for (let i = 0; i < computers.length; i += perRow) {
+      const rowNum = startRowIndex + Math.floor(i / perRow);
+      const rowComps = computers.slice(i, i + perRow);
+      const leftComps = rowComps.slice(0, 2);
+      const rightComps = rowComps.slice(2, 5);
+
+      html += `
+        <div class="grid items-stretch gap-3" style="grid-template-columns: 2fr 44px 3fr;">
+          <!-- Bàn gỗ 2 máy bên trái (vách ngăn gỗ) -->
+          <div class="grid grid-cols-2 gap-2 p-2 rounded-xl bg-amber-50/50 border-2 border-amber-200/90 shadow-2xs relative">
+            <span class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center shadow" title="Hàng ${rowNum}">H${rowNum}</span>
+            ${leftComps.map(c => this.renderWorkstationCard(c)).join('')}
+          </div>
+
+          <!-- Lối đi dọc trung tâm -->
+          <div class="flex flex-col items-center justify-center border-x border-dashed border-slate-300 bg-slate-50/80 rounded-lg text-[8px] font-bold text-slate-400 tracking-widest select-none">
+            <span style="writing-mode: vertical-rl;">LỐI ĐI</span>
+          </div>
+
+          <!-- Bàn gỗ 3 máy bên phải (vách ngăn gỗ) -->
+          <div class="grid grid-cols-3 gap-2 p-2 rounded-xl bg-amber-50/50 border-2 border-amber-200/90 shadow-2xs">
+            ${rightComps.length > 0
+              ? rightComps.map(c => this.renderWorkstationCard(c)).join('')
+              : '<div class="col-span-3 flex items-center justify-center text-[10px] text-slate-400 italic">Khoảng trống kỹ thuật</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    html += `</div>`;
+    return html;
+  }
+
+  // Hàm tạo lưới bàn máy (Row x Col) với các chế độ hiển thị linh hoạt (dùng cho PM3, PM4)
   renderGridMatrix(computers, rows, cols, sectionTitle = '') {
     let html = '';
     if (sectionTitle) {
@@ -10343,13 +10447,20 @@ class LabSimulation {
     }
 
     html += `<div class="grid gap-y-2.5 gap-x-2.5" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">`;
-
     computers.forEach(comp => {
-      const cfg = STATUS_CONFIG[comp.status] || STATUS_CONFIG.good;
-      const isSelected = this.selectedComputerId === comp.id;
-      const isPowerOn = comp.powerState === 'on';
+      html += this.renderWorkstationCard(comp);
+    });
+    html += `</div>`;
+    return html;
+  }
 
-      html += `
+  // Helper dùng chung vẽ 1 máy tính (tránh lặp code giữa AisleLayout & GridMatrix)
+  renderWorkstationCard(comp) {
+    const cfg = STATUS_CONFIG[comp.status] || STATUS_CONFIG.good;
+    const isSelected = this.selectedComputerId === comp.id;
+    const isPowerOn = comp.powerState === 'on';
+
+    return `
         <div class="workstation-item no-drag relative flex flex-col items-center group ${isSelected ? 'workstation-selected' : ''}" 
              data-comp-id="${comp.id}" 
              data-status="${comp.status}">
@@ -10471,10 +10582,6 @@ class LabSimulation {
 
         </div>
       `;
-    });
-
-    html += `</div>`;
-    return html;
   }
 
   // Gán sự kiện click và hover cho từng workstation
