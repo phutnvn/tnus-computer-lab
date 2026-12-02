@@ -194,11 +194,14 @@
 }
 
 /* Tab Active Indicator */
-.nav-tab-active {
-  background-color: #eff6ff !important;
-  color: #1d4ed8 !important;
-  font-weight: 600;
-  border-left: 4px solid #2563eb;
+.nav-tab-active,
+.nav-tab-link.nav-tab-active,
+.nav-admin-sublink.nav-tab-active {
+  background: linear-gradient(90deg, rgba(25, 118, 210, 0.45) 0%, rgba(25, 118, 210, 0.16) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-left: 3px solid #38bdf8;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
 }
 
 /* Badge trạng thái phát sáng nhẹ */
@@ -398,13 +401,7 @@
   position: relative;
   transition: all 0.2s ease-in-out;
 }
-.nav-tab-link.nav-tab-active {
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%);
-  color: #60a5fa !important;
-  font-weight: 700;
-  border-left: 3px solid #3b82f6;
-  padding-left: 10px;
-}
+/* Sidebar link active styling (đồng bộ với .nav-tab-active) */
 
 /* Lớp phủ mờ Backdrop cho điện thoại di động */
 #sidebar-backdrop {
@@ -499,7 +496,7 @@
 
         <div id="sidebar-section-admin" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Quản trị Hệ thống</div>
 
-        <a href="#users" data-tab="users" onclick="window.switchTab('users'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+        <a href="#users" data-tab="users" onclick="window.openAdminSubSection && window.openAdminSubSection('users'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-users-gear w-5 text-center text-cyan-300 text-sm"></i>
           <span class="font-medium text-xs">Quản lý Tài khoản</span>
         </a>
@@ -509,7 +506,7 @@
           <span class="font-medium text-xs">Phân quyền Hệ thống</span>
         </a>
 
-        <a href="#users-logs" data-admin-sub="logs" onclick="window.openAdminSubSection && window.openAdminSubSection('logs'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+        <a href="#users-logs" data-admin-sub="audit" onclick="window.openAdminSubSection && window.openAdminSubSection('audit'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-clock-rotate-left w-5 text-center text-amber-300 text-xs"></i>
           <span class="font-medium text-xs">Nhật ký Hoạt động</span>
         </a>
@@ -1608,6 +1605,10 @@
               <i class="fa-solid fa-link text-blue-500"></i>
               <span>Liên Kết Đăng Nhập Nhanh</span>
             </button>
+            <button onclick="window.switchRbacSubTab('backup')" id="btn-subtab-backup" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 whitespace-nowrap shrink-0 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer">
+              <i class="fa-solid fa-database text-emerald-600"></i>
+              <span>Sao Lưu &amp; Đồng Bộ</span>
+            </button>
           </div>
 
 
@@ -2293,9 +2294,12 @@
                 </div>
               </div>
             </div>
+          </div>
 
+          <!-- SUB-PANEL 6: SAO LƯU & ĐỒNG BỘ DỮ LIỆU HỆ THỐNG -->
+          <div id="subpanel-rbac-backup" class="rbac-subpanel hidden space-y-4">
             <!-- 2.8. TRUNG TÂM ĐỒNG BỘ THỜI GIAN THỰC & SAO LƯU HỆ THỐNG -->
-            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-900/60 rounded-2xl p-4 text-white shadow-md">
+            <div id="users-backup-center-card" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-900/60 rounded-2xl p-4 text-white shadow-md">
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3 pb-3 border-b border-white/10">
                 <div class="flex items-center space-x-3">
                   <div class="w-9 h-9 rounded-xl bg-indigo-500/30 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-base">
@@ -16711,16 +16715,19 @@ window.switchTab = function(targetTab) {
   const navButtons = document.querySelectorAll('.nav-tab-link');
   const tabContents = document.querySelectorAll('.tab-content-panel');
 
-  // 1. Cập nhật trạng thái active trên thanh điều hướng Sidebar
+  // 1. Cập nhật trạng thái active trên thanh điều hướng Sidebar (chỉ dùng nav-tab-active để tương thích nền #12345A)
   navButtons.forEach(btn => {
     const isTarget = btn.getAttribute('data-tab') === targetTab;
     if (isTarget) {
-      btn.classList.add('nav-tab-active', 'bg-blue-50', 'text-blue-700', 'font-bold');
-      btn.classList.remove('text-slate-300');
+      btn.classList.add('nav-tab-active');
+      btn.classList.remove('text-slate-300', 'bg-blue-50', 'text-blue-700');
     } else {
       btn.classList.remove('nav-tab-active', 'bg-blue-50', 'text-blue-700', 'font-bold');
-      btn.classList.add('text-slate-300');
+      btn.classList.add('text-slate-200');
     }
+  });
+  document.querySelectorAll('.nav-admin-sublink').forEach(el => {
+    el.classList.remove('nav-tab-active');
   });
 
   // 2. Chuyển đổi khung nội dung các màn hình (Panel)
@@ -16791,6 +16798,9 @@ window.switchTab = function(targetTab) {
       if (typeof window.renderUserAccountsTable === 'function') window.renderUserAccountsTable();
       if (typeof window.updateUserKPIs === 'function') window.updateUserKPIs();
       if (typeof window.renderActivityLogs === 'function') window.renderActivityLogs();
+      if (typeof window.syncAdminSidebarHighlight === 'function') {
+        window.syncAdminSidebarHighlight(window.rbacCurrentSubTab || 'users');
+      }
     }
 
     // 4. Tự động điều khiển hiển thị nút lệnh vai trò và chức năng 4 vai trò trên Header theo phân hệ (Đã ẩn hoàn toàn theo yêu cầu)
@@ -22093,11 +22103,40 @@ window.userPagination = {
   pageSize: 8
 };
 
+window.syncAdminSidebarHighlight = function(subTabId) {
+  const usersNavLink = document.querySelector('.nav-tab-link[data-tab="users"]');
+  const subLinks = document.querySelectorAll('.nav-admin-sublink');
+  const mapSub = { users: 'users', matrix: 'matrix', roles: 'matrix', audit: 'audit', backup: 'backup', direct_links: 'users' };
+  const targetSub = mapSub[subTabId] || 'users';
+
+  if (usersNavLink) {
+    if (targetSub === 'users') usersNavLink.classList.add('nav-tab-active');
+    else usersNavLink.classList.remove('nav-tab-active');
+  }
+  subLinks.forEach(el => {
+    if (el.getAttribute('data-admin-sub') === targetSub) el.classList.add('nav-tab-active');
+    else el.classList.remove('nav-tab-active');
+  });
+
+  const bcEl = document.getElementById('breadcrumb-current-section');
+  if (bcEl && window.appState && window.appState.currentTab === 'users') {
+    const subBreadcrumbs = {
+      users: 'Quản trị Hệ thống / Quản lý Tài khoản',
+      matrix: 'Quản trị Hệ thống / Phân quyền Hệ thống',
+      roles: 'Quản trị Hệ thống / Cấu trúc 4 Vai trò',
+      audit: 'Quản trị Hệ thống / Nhật ký Hoạt động',
+      direct_links: 'Quản trị Hệ thống / Liên kết Đăng nhập Nhanh',
+      backup: 'Quản trị Hệ thống / Sao lưu & Khôi phục'
+    };
+    bcEl.textContent = subBreadcrumbs[subTabId] || 'Quản trị Hệ thống & Phân quyền';
+  }
+};
+
 window.switchRbacSubTab = function(subTabId) {
   window.rbacCurrentSubTab = subTabId;
 
   // Cập nhật giao diện nút tab theo chuẩn segmented control hiện đại
-  const btnIds = ['users', 'matrix', 'roles', 'audit', 'direct_links'];
+  const btnIds = ['users', 'matrix', 'roles', 'audit', 'direct_links', 'backup'];
   btnIds.forEach(id => {
     const btn = document.getElementById(`btn-subtab-${id}`);
     if (btn) {
@@ -22110,7 +22149,7 @@ window.switchRbacSubTab = function(subTabId) {
   });
 
   // Ẩn hiện subpanel
-  const panelIds = ['users', 'matrix', 'roles', 'audit', 'direct_links'];
+  const panelIds = ['users', 'matrix', 'roles', 'audit', 'direct_links', 'backup'];
   panelIds.forEach(id => {
     const panel = document.getElementById(`subpanel-rbac-${id}`);
     if (panel) {
@@ -22121,6 +22160,9 @@ window.switchRbacSubTab = function(subTabId) {
       }
     }
   });
+
+  // Đồng bộ highlight Sidebar & Breadcrumb
+  window.syncAdminSidebarHighlight(subTabId);
 
   // Tải dữ liệu tương ứng khi mở tab
   if (subTabId === 'matrix') {
@@ -24689,22 +24731,23 @@ window.openAdminSubSection = function(sub) {
   if (typeof window.switchTab === 'function') {
     window.switchTab('users');
   }
-  setTimeout(() => {
-    if (sub === 'matrix' && typeof window.switchUserAdminSubTab === 'function') {
-      window.switchUserAdminSubTab('matrix');
-    } else if (sub === 'logs' && typeof window.switchUserAdminSubTab === 'function') {
-      window.switchUserAdminSubTab('logs');
-    } else if (sub === 'backup') {
-      if (typeof window.switchUserAdminSubTab === 'function') window.switchUserAdminSubTab('users-list');
-      const el = document.getElementById('users-backup-center-card') || document.querySelector('#tab-pane-users .bg-gradient-to-r.from-slate-900');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, 60);
+  const subMap = {
+    users: 'users',
+    'users-list': 'users',
+    matrix: 'matrix',
+    logs: 'audit',
+    audit: 'audit',
+    backup: 'backup'
+  };
+  const targetSub = subMap[sub] || 'users';
+  if (typeof window.switchRbacSubTab === 'function') {
+    window.switchRbacSubTab(targetSub);
+  }
 };
 
 // Modal Cấu hình Hệ thống
 window.openSystemConfigModal = function() {
-  if (typeof window.checkPermission === 'function' && !window.checkPermission('users.manage', 'Cấu hình hệ thống')) return;
+  if (typeof window.checkPermission === 'function' && !window.checkPermission('system_backup', 'Cấu hình hệ thống')) return;
   const gasUrl = localStorage.getItem('tnus_gas_api_url') || '';
   Swal.fire({
     title: '<span class="text-base font-extrabold text-[#12345A]">Cấu Hình Hệ Thống TNUS Computer Lab</span>',

@@ -750,16 +750,19 @@ window.switchTab = function(targetTab) {
   const navButtons = document.querySelectorAll('.nav-tab-link');
   const tabContents = document.querySelectorAll('.tab-content-panel');
 
-  // 1. Cập nhật trạng thái active trên thanh điều hướng Sidebar
+  // 1. Cập nhật trạng thái active trên thanh điều hướng Sidebar (chỉ dùng nav-tab-active để tương thích nền #12345A)
   navButtons.forEach(btn => {
     const isTarget = btn.getAttribute('data-tab') === targetTab;
     if (isTarget) {
-      btn.classList.add('nav-tab-active', 'bg-blue-50', 'text-blue-700', 'font-bold');
-      btn.classList.remove('text-slate-300');
+      btn.classList.add('nav-tab-active');
+      btn.classList.remove('text-slate-300', 'bg-blue-50', 'text-blue-700');
     } else {
       btn.classList.remove('nav-tab-active', 'bg-blue-50', 'text-blue-700', 'font-bold');
-      btn.classList.add('text-slate-300');
+      btn.classList.add('text-slate-200');
     }
+  });
+  document.querySelectorAll('.nav-admin-sublink').forEach(el => {
+    el.classList.remove('nav-tab-active');
   });
 
   // 2. Chuyển đổi khung nội dung các màn hình (Panel)
@@ -830,6 +833,9 @@ window.switchTab = function(targetTab) {
       if (typeof window.renderUserAccountsTable === 'function') window.renderUserAccountsTable();
       if (typeof window.updateUserKPIs === 'function') window.updateUserKPIs();
       if (typeof window.renderActivityLogs === 'function') window.renderActivityLogs();
+      if (typeof window.syncAdminSidebarHighlight === 'function') {
+        window.syncAdminSidebarHighlight(window.rbacCurrentSubTab || 'users');
+      }
     }
 
     // 4. Tự động điều khiển hiển thị nút lệnh vai trò và chức năng 4 vai trò trên Header theo phân hệ (Đã ẩn hoàn toàn theo yêu cầu)
@@ -6132,11 +6138,40 @@ window.userPagination = {
   pageSize: 8
 };
 
+window.syncAdminSidebarHighlight = function(subTabId) {
+  const usersNavLink = document.querySelector('.nav-tab-link[data-tab="users"]');
+  const subLinks = document.querySelectorAll('.nav-admin-sublink');
+  const mapSub = { users: 'users', matrix: 'matrix', roles: 'matrix', audit: 'audit', backup: 'backup', direct_links: 'users' };
+  const targetSub = mapSub[subTabId] || 'users';
+
+  if (usersNavLink) {
+    if (targetSub === 'users') usersNavLink.classList.add('nav-tab-active');
+    else usersNavLink.classList.remove('nav-tab-active');
+  }
+  subLinks.forEach(el => {
+    if (el.getAttribute('data-admin-sub') === targetSub) el.classList.add('nav-tab-active');
+    else el.classList.remove('nav-tab-active');
+  });
+
+  const bcEl = document.getElementById('breadcrumb-current-section');
+  if (bcEl && window.appState && window.appState.currentTab === 'users') {
+    const subBreadcrumbs = {
+      users: 'Quản trị Hệ thống / Quản lý Tài khoản',
+      matrix: 'Quản trị Hệ thống / Phân quyền Hệ thống',
+      roles: 'Quản trị Hệ thống / Cấu trúc 4 Vai trò',
+      audit: 'Quản trị Hệ thống / Nhật ký Hoạt động',
+      direct_links: 'Quản trị Hệ thống / Liên kết Đăng nhập Nhanh',
+      backup: 'Quản trị Hệ thống / Sao lưu & Khôi phục'
+    };
+    bcEl.textContent = subBreadcrumbs[subTabId] || 'Quản trị Hệ thống & Phân quyền';
+  }
+};
+
 window.switchRbacSubTab = function(subTabId) {
   window.rbacCurrentSubTab = subTabId;
 
   // Cập nhật giao diện nút tab theo chuẩn segmented control hiện đại
-  const btnIds = ['users', 'matrix', 'roles', 'audit', 'direct_links'];
+  const btnIds = ['users', 'matrix', 'roles', 'audit', 'direct_links', 'backup'];
   btnIds.forEach(id => {
     const btn = document.getElementById(`btn-subtab-${id}`);
     if (btn) {
@@ -6149,7 +6184,7 @@ window.switchRbacSubTab = function(subTabId) {
   });
 
   // Ẩn hiện subpanel
-  const panelIds = ['users', 'matrix', 'roles', 'audit', 'direct_links'];
+  const panelIds = ['users', 'matrix', 'roles', 'audit', 'direct_links', 'backup'];
   panelIds.forEach(id => {
     const panel = document.getElementById(`subpanel-rbac-${id}`);
     if (panel) {
@@ -6160,6 +6195,9 @@ window.switchRbacSubTab = function(subTabId) {
       }
     }
   });
+
+  // Đồng bộ highlight Sidebar & Breadcrumb
+  window.syncAdminSidebarHighlight(subTabId);
 
   // Tải dữ liệu tương ứng khi mở tab
   if (subTabId === 'matrix') {
@@ -8728,22 +8766,23 @@ window.openAdminSubSection = function(sub) {
   if (typeof window.switchTab === 'function') {
     window.switchTab('users');
   }
-  setTimeout(() => {
-    if (sub === 'matrix' && typeof window.switchUserAdminSubTab === 'function') {
-      window.switchUserAdminSubTab('matrix');
-    } else if (sub === 'logs' && typeof window.switchUserAdminSubTab === 'function') {
-      window.switchUserAdminSubTab('logs');
-    } else if (sub === 'backup') {
-      if (typeof window.switchUserAdminSubTab === 'function') window.switchUserAdminSubTab('users-list');
-      const el = document.getElementById('users-backup-center-card') || document.querySelector('#tab-pane-users .bg-gradient-to-r.from-slate-900');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, 60);
+  const subMap = {
+    users: 'users',
+    'users-list': 'users',
+    matrix: 'matrix',
+    logs: 'audit',
+    audit: 'audit',
+    backup: 'backup'
+  };
+  const targetSub = subMap[sub] || 'users';
+  if (typeof window.switchRbacSubTab === 'function') {
+    window.switchRbacSubTab(targetSub);
+  }
 };
 
 // Modal Cấu hình Hệ thống
 window.openSystemConfigModal = function() {
-  if (typeof window.checkPermission === 'function' && !window.checkPermission('users.manage', 'Cấu hình hệ thống')) return;
+  if (typeof window.checkPermission === 'function' && !window.checkPermission('system_backup', 'Cấu hình hệ thống')) return;
   const gasUrl = localStorage.getItem('tnus_gas_api_url') || '';
   Swal.fire({
     title: '<span class="text-base font-extrabold text-[#12345A]">Cấu Hình Hệ Thống TNUS Computer Lab</span>',

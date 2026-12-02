@@ -137,11 +137,14 @@
 }
 
 /* Tab Active Indicator */
-.nav-tab-active {
-  background-color: #eff6ff !important;
-  color: #1d4ed8 !important;
-  font-weight: 600;
-  border-left: 4px solid #2563eb;
+.nav-tab-active,
+.nav-tab-link.nav-tab-active,
+.nav-admin-sublink.nav-tab-active {
+  background: linear-gradient(90deg, rgba(25, 118, 210, 0.45) 0%, rgba(25, 118, 210, 0.16) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-left: 3px solid #38bdf8;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
 }
 
 /* Badge trạng thái phát sáng nhẹ */
@@ -341,13 +344,7 @@
   position: relative;
   transition: all 0.2s ease-in-out;
 }
-.nav-tab-link.nav-tab-active {
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%);
-  color: #60a5fa !important;
-  font-weight: 700;
-  border-left: 3px solid #3b82f6;
-  padding-left: 10px;
-}
+/* Sidebar link active styling (đồng bộ với .nav-tab-active) */
 
 /* Lớp phủ mờ Backdrop cho điện thoại di động */
 #sidebar-backdrop {
