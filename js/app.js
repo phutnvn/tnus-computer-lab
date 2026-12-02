@@ -1475,6 +1475,7 @@ window.initUserModule = function() {
     searchInput.addEventListener('input', () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
+        if (window.userPagination) window.userPagination.page = 1;
         window.renderUserAccountsTable();
       }, 200);
     });
