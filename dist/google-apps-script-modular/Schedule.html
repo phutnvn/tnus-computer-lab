@@ -1320,9 +1320,18 @@ class ScheduleManager {
 
                     <!-- Các ô phòng máy -->
                     ${displayLabs.map(lab => {
-                      const item = dateSchedules.find(s => {
+                      const matchedItems = dateSchedules.filter(s => {
                         if (s.labId !== lab.id) return false;
                         const sShift = (s.shift || '').toLowerCase();
+                        const st = s.startTime || '';
+                        if (st) {
+                          if (slot.id === 'shift-1' && st >= '06:30' && st < '09:00') return true;
+                          if (slot.id === 'shift-2' && st >= '09:00' && st < '11:00') return true;
+                          if (slot.id === 'shift-mid' && st >= '11:00' && st < '13:00') return true;
+                          if (slot.id === 'shift-3' && st >= '13:00' && st < '15:00') return true;
+                          if (slot.id === 'shift-4' && st >= '15:00' && st < '17:00') return true;
+                          if (slot.id === 'shift-5' && st >= '17:00') return true;
+                        }
                         if (s.startTime && slot.start && s.startTime === slot.start) return true;
                         if (slot.id === 'shift-1' && (sShift.includes('07:00 - 08:50') || sShift.includes('tiết 1-2') || sShift.includes('tiết 1-5') || sShift.includes('07:00 - 11:50'))) return true;
                         if (slot.id === 'shift-2' && (sShift.includes('09:00 - 10:50') || sShift.includes('tiết 3-4') || sShift.includes('tiết 3-5') || sShift.includes('09:00 - 11:50'))) return true;
@@ -1333,79 +1342,66 @@ class ScheduleManager {
                         return false;
                       });
 
-                      if (item) {
-                        const isLive = item.status === 'Đang diễn ra';
-                        const isUpcoming = item.status === 'Sắp diễn ra';
-                        const borderStyle = isLive ? 'border-2 border-blue-500 bg-blue-50/60 shadow-xs' : 
-                                            (isUpcoming ? 'border border-amber-300 bg-amber-50/40' : 'border border-slate-200 bg-slate-50/40 text-slate-600');
-                        
+                      if (matchedItems.length > 0) {
                         return `
-                          <td class="p-2.5 border-r border-slate-200 last:border-r-0 align-top">
-                            <div class="p-2.5 rounded-xl ${borderStyle} transition hover:shadow-md flex flex-col justify-between" style="min-height: 140px;">
-                              <div>
-                                <div class="flex items-center justify-between mb-1.5">
-                                  <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] bg-white border border-slate-200 text-slate-800">
-                                    ${item.courseCode || 'TIN-TNUS'}
-                                  </span>
-                                  ${isLive ? `
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white animate-pulse">
-                                      <span class="w-1.5 h-1.5 rounded-full bg-white mr-1"></span>Đang học
-                                    </span>
-                                  ` : (isUpcoming ? `
-                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                      Sắp tới
-                                    </span>
-                                  ` : `
-                                    <span class="text-[10px] text-slate-400 font-medium">Đã xong</span>
-                                  `)}
-                                </div>
-
-                                <div class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 hover:text-blue-700 cursor-pointer" onclick="window.scheduleManager.showScheduleDetailModal('${item.id}')">
-                                  ${item.subject}
-                                </div>
-                                <div class="text-[11px] text-slate-600 font-medium mt-1 truncate" title="${item.className}">
-                                  Lớp: ${item.className}
-                                </div>
-                                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center justify-between">
-                                  <span><i class="fa-solid fa-user-tie mr-1 text-slate-400"></i>${item.lecturer}</span>
-                                  <span class="font-mono font-bold text-blue-700">${item.studentCount} SV</span>
-                                </div>
-                              </div>
-
-                              <!-- Nút hành động nhanh trên ô -->
-                              <div class="mt-2.5 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
-                                ${canManageShift ? `
-                                  <div class="flex items-center space-x-1">
-                                    <button onclick="window.scheduleManager.showScheduleDetailModal('${item.id}')" class="p-1 text-blue-600 hover:bg-blue-100 rounded" title="Xem chi tiết">
-                                      <i class="fa-regular fa-eye"></i>
-                                    </button>
-                                    <button onclick="window.scheduleManager.showEditScheduleModal('${item.id}')" class="p-1 text-amber-600 hover:bg-amber-100 rounded" title="Chỉnh sửa ca học">
-                                      <i class="fa-solid fa-pen-to-square"></i>
-                                    </button>
-                                    <button onclick="window.scheduleManager.deleteSchedule('${item.id}')" class="p-1 text-rose-500 hover:bg-rose-100 rounded" title="Hủy ca học">
-                                      <i class="fa-regular fa-trash-can"></i>
-                                    </button>
+                          <td class="p-2 border-r border-slate-200 last:border-r-0 align-top space-y-2">
+                            ${matchedItems.map(item => {
+                              const isLive = item.status === 'Đang diễn ra';
+                              const isUpcoming = item.status === 'Sắp diễn ra';
+                              const hasConflict = (item.note || '').includes('Trùng phòng/giờ');
+                              const isExam = item.type === 'Thi kết thúc học phần';
+                              const borderStyle = hasConflict ? 'border-2 border-amber-500 bg-amber-50/70 shadow-xs' :
+                                                  isLive ? 'border-2 border-blue-500 bg-blue-50/60 shadow-xs' :
+                                                  (isUpcoming ? 'border border-amber-300 bg-amber-50/40' : 'border border-slate-200 bg-slate-50/40 text-slate-600');
+                              return `
+                                <div class="p-2.5 rounded-xl ${borderStyle} transition hover:shadow-md flex flex-col justify-between">
+                                  <div>
+                                    <div class="flex items-center justify-between gap-1 mb-1">
+                                      <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] ${isExam ? 'bg-indigo-50 border border-indigo-200 text-indigo-800' : 'bg-white border border-slate-200 text-slate-800'}">
+                                        ${item.courseCode || 'TIN-TNUS'}
+                                      </span>
+                                      <span class="text-[10px] font-mono font-bold text-slate-600">${item.startTime || ''}${item.endTime ? '-' + item.endTime : ''}</span>
+                                    </div>
+                                    ${hasConflict ? '<div class="mb-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-bold">⚠️ Trùng phòng/giờ</div>' : ''}
+                                    <div class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 hover:text-blue-700 cursor-pointer" onclick="window.scheduleManager.showScheduleDetailModal('${item.id}')">
+                                      ${item.subject}
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 font-medium mt-1 truncate" title="${item.className}">
+                                      ${item.className}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 flex items-center justify-between">
+                                      <span class="truncate"><i class="fa-solid fa-user-tie mr-1 text-slate-400"></i>${item.lecturer}</span>
+                                      <span class="font-mono font-bold text-blue-700 shrink-0 ml-1">${item.studentCount} SV</span>
+                                    </div>
                                   </div>
-
-                                  ${isLive ? `
-                                    <button onclick="window.scheduleManager.toggleSessionActive('${item.id}', false)" 
-                                      class="px-2 py-0.5 bg-slate-800 hover:bg-slate-900 text-white rounded font-bold text-[10px] transition shadow-xs">
-                                      Trả phòng
-                                    </button>
-                                  ` : `
-                                    <button onclick="window.scheduleManager.toggleSessionActive('${item.id}', true)" 
-                                      class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-[10px] transition shadow-xs flex items-center">
-                                      <i class="fa-solid fa-play text-[9px] mr-1"></i>Vào ca
-                                    </button>
-                                  `}
-                                ` : `
-                                  <button onclick="window.scheduleManager.showScheduleDetailModal('${item.id}')" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded text-[10px] font-bold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-eye"></i>Xem chi tiết
-                                  </button>
-                                  <span class="text-[10px] text-slate-400 font-mono">${isLive ? '🔴 Đang học' : '⚪ Giờ học'}</span>
-                                `}
-                              </div>
-                            </div>
+                                  <div class="mt-2 pt-1.5 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
+                                    ${canManageShift ? `
+                                      <div class="flex items-center space-x-1">
+                                        <button onclick="window.scheduleManager.showScheduleDetailModal('${item.id}')" class="p-1 text-blue-600 hover:bg-blue-100 rounded" title="Xem chi tiết">
+                                          <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                        <button onclick="window.scheduleManager.showEditScheduleModal('${item.id}')" class="p-1 text-amber-600 hover:bg-amber-100 rounded" title="Chỉnh sửa ca">
+                                          <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                        <button onclick="window.scheduleManager.deleteSchedule('${item.id}')" class="p-1 text-rose-500 hover:bg-rose-100 rounded" title="Hủy ca">
+                                          <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                      </div>
+                                      ${isLive ? `
+                                        <button onclick="window.scheduleManager.toggleSessionActive('${item.id}', false)" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-900 text-white rounded font-bold text-[10px] transition shadow-xs">Trả phòng</button>
+                                      ` : `
+                                        <button onclick="window.scheduleManager.toggleSessionActive('${item.id}', true)" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-[10px] transition shadow-xs flex items-center"><i class="fa-solid fa-play text-[9px] mr-1"></i>Vào ca</button>
+                                      `}
+                                    ` : `
+                                      <button onclick="window.scheduleManager.showScheduleDetailModal('${item.id}')" class="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded text-[10px] font-bold transition flex items-center gap-1">
+                                        <i class="fa-regular fa-eye"></i>Chi tiết
+                                      </button>
+                                      <span class="text-[10px] text-slate-400 font-mono">${isLive ? '🔴 Đang thi/học' : (isUpcoming ? '🟡 Sắp tới' : '⚪ Đã xong')}</span>
+                                    `}
+                                  </div>
+                                </div>
+                              `;
+                            }).join('')}
                           </td>
                         `;
                       } else {

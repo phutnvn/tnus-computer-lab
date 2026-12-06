@@ -72,9 +72,12 @@ function loadState() {
         window.appState.schedules = window.appState.schedules.concat(curWeekItems);
       }
 
-      // Chuẩn hóa và nâng cấp toàn bộ ca học theo bảng Tiết học TNUS chuẩn thời gian thực (Sáng 07:00-11:50, Chiều 13:00-17:50)
+      // Chuẩn hóa và nâng cấp toàn bộ ca học theo bảng Tiết học TNUS chuẩn thời gian thực (bảo toàn khung giờ riêng của ca thi)
       if (Array.isArray(window.appState.schedules)) {
         window.appState.schedules.forEach(s => {
+          if (s.type === 'Thi kết thúc học phần' || (s.id && s.id.startsWith('EXAM-'))) {
+            return;
+          }
           if (typeof parseShiftTiming === 'function') {
             const timing = parseShiftTiming(s.shift || `${s.startTime || '07:00'} - ${s.endTime || '11:50'}`);
             s.shift = timing.shift;
