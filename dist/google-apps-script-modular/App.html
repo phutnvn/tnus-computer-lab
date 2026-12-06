@@ -162,18 +162,25 @@ function loadState() {
           });
         }
 
-        // Đồng bộ chuẩn hóa tài khoản Giảng viên chuẩn (Trịnh Anh Thư - @thuta) nếu chưa bị Admin xóa
-        if (!deletedSet.has('usr-03') && !deletedSet.has('thuta')) {
-          let teacherUser = window.appState.users.find(u => u.username === 'thuta' || (u.role === 'teacher' && u.name && u.name.includes('Anh Thư')));
+        // Chuẩn hóa lịch thực hành cũ nếu còn tên giảng viên không tồn tại (Trịnh Anh Thư -> Hoàng Xuân Long)
+        if (Array.isArray(window.appState.schedules)) {
+          window.appState.schedules.forEach(s => {
+            if (s.lecturer === 'Trịnh Anh Thư') s.lecturer = 'Hoàng Xuân Long';
+          });
+        }
+
+        // Đồng bộ chuẩn hóa tài khoản Giảng viên chuẩn (giangvien) nếu chưa bị Admin xóa
+        if (!deletedSet.has('usr-03') && !deletedSet.has('giangvien') && !deletedSet.has('thuta')) {
+          let teacherUser = window.appState.users.find(u => u.username === 'giangvien' || u.username === 'thuta' || (u.role === 'teacher' && u.name && u.name.includes('Anh Thư')));
           if (!teacherUser) {
             window.appState.users.push({ ...INITIAL_USERS[2] });
           } else {
-            teacherUser.username = 'thuta';
-            teacherUser.name = 'Trịnh Anh Thư';
+            teacherUser.username = 'giangvien';
+            teacherUser.name = 'Giảng viên Khoa Toán - Tin';
             teacherUser.role = 'teacher';
             teacherUser.roleName = 'Giảng viên';
             teacherUser.department = 'Bộ môn Tin học - Khoa Toán - Tin, TNUS';
-            teacherUser.email = 'thuta@tnus.edu.vn';
+            teacherUser.email = 'giangvien@tnus.edu.vn';
             if (!teacherUser.initialPassword) teacherUser.initialPassword = 'Tnus@2026';
             if (!teacherUser.status) teacherUser.status = 'active';
           }
@@ -1116,7 +1123,7 @@ window.normalizeRole = function(r) {
   const str = String(r).toLowerCase().trim().replace(/^@+/, '');
   if (str === 'manager' || str === 'qlpm' || str === 'qlphong' || str === 'lab_manager' || str === 'quanly' || str === 'quanlyphongmay' || str === 'linhtt') return 'lab_manager';
   if (str === 'staff' || str === 'ktv' || str === 'kythuat' || str === 'lab_staff' || str === 'technician') return 'lab_manager';
-  if (str === 'teacher' || str === 'giangvien' || str === 'gv' || str === 'thuta') return 'teacher';
+  if (str === 'teacher' || str === 'giangvien' || str === 'gv') return 'teacher';
   if (str === 'student' || str === 'sinhvien' || str === 'khach' || str === 'guest' || str === 'sv') return 'student';
   if (str === 'admin' || str === 'administrator' || str === 'quantri' || str === 'quantrivien' || str === 'phutm') return 'admin';
   
@@ -1817,7 +1824,7 @@ window.openCurrentTeacherLoginModal = function() {
   });
 
   if (teachers.length === 0) {
-    window.openRoleLoginModal('teacher', 'schedule', 'thuta');
+    window.openRoleLoginModal('teacher', 'schedule', 'giangvien');
     return;
   }
   if (teachers.length === 1) {
@@ -3029,12 +3036,12 @@ window.downloadUserExcelTemplate = function() {
     {
       'STT': 3,
       'Mã tài khoản': 'USR-03',
-      'Tên đăng nhập': 'thuta',
-      'Họ và tên': 'Trịnh Anh Thư',
+      'Tên đăng nhập': 'giangvien',
+      'Họ và tên': 'Giảng viên Khoa Toán - Tin',
       'Mã vai trò (RBAC)': 'teacher',
       'Vai trò hệ thống': 'Giảng viên',
       'Đơn vị công tác': 'Bộ môn Tin học - Khoa Toán - Tin, TNUS',
-      'Email': 'thuta@tnus.edu.vn',
+      'Email': 'giangvien@tnus.edu.vn',
       'Số điện thoại': '0912.345.678',
       'Trạng thái': 'Đang hoạt động'
     },
@@ -7494,9 +7501,9 @@ window.openRoleLoginModal = function(roleParam, targetTab, prefillUsername = '')
           'quanlyphongmay': 'linhtt',
 
           // Giảng viên
-          'thuta': 'thuta',
-          'anhthu': 'thuta',
-          'trinhanhthu': 'thuta',
+          'giangvien': 'giangvien',
+          'teacher': 'giangvien',
+          'gv': 'giangvien',
 
           // Sinh viên / Khách
           'student': 'student',
@@ -7540,8 +7547,8 @@ window.openRoleLoginModal = function(roleParam, targetTab, prefillUsername = '')
           });
         }
 
-        // 1.2 Nếu người dùng nhập từ khóa vai trò ("teacher", "giangvien", "gv", "thuta") tại phân hệ Giảng viên
-        if (!matchUser && (normRole === 'teacher') && (cleanU === 'teacher' || cleanU === 'giangvien' || cleanU === 'gv' || cleanU === 'thuta' || cleanU === 'anhthu')) {
+        // 1.2 Nếu người dùng nhập từ khóa vai trò ("teacher", "giangvien", "gv") tại phân hệ Giảng viên
+        if (!matchUser && (normRole === 'teacher') && (cleanU === 'teacher' || cleanU === 'giangvien' || cleanU === 'gv')) {
           const teachers = (window.appState.users || []).filter(user => {
             const r = window.normalizeRole ? window.normalizeRole(user.role) : user.role;
             return r === 'teacher' && (user.status || 'active') === 'active';
@@ -7572,7 +7579,7 @@ window.openRoleLoginModal = function(roleParam, targetTab, prefillUsername = '')
             const stdEmail = (stdAcc.email || '').toLowerCase();
             if (cleanU === stdUsername || targetAlias === stdUsername || cleanU === stdId || cleanU === stdEmail || 
                 (normRole === 'lab_manager' && (cleanU === 'manager' || cleanU === 'qlpm' || cleanU === 'quanly' || cleanU === 'linhtt' || cleanU === 'linh')) ||
-                (normRole === 'teacher' && (cleanU === 'teacher' || cleanU === 'giangvien' || cleanU === 'gv' || cleanU === 'thuta'))) {
+                (normRole === 'teacher' && (cleanU === 'teacher' || cleanU === 'giangvien' || cleanU === 'gv'))) {
               matchUser = { ...stdAcc };
               if (!window.appState.users.some(usr => usr.username === matchUser.username || usr.id === matchUser.id)) {
                 window.appState.users.push(matchUser);
@@ -7900,9 +7907,9 @@ window.handleLoginSubmit = function(username, password, explicitTargetTab = null
     'quanlyphongmay': 'linhtt',
 
     // Giảng viên
-    'thuta': 'thuta',
-    'anhthu': 'thuta',
-    'trinhanhthu': 'thuta',
+    'giangvien': 'giangvien',
+    'teacher': 'giangvien',
+    'gv': 'giangvien',
     
     // Sinh viên / Khách
     'student': 'student',
@@ -7976,7 +7983,7 @@ window.handleLoginSubmit = function(username, password, explicitTargetTab = null
         (lookupKey && u.username && u.username.toLowerCase().replace(/^@+/, '') === lookupKey)
       )
     );
-    if (!user && (cleanTerm === 'thuta' || cleanTerm === 'teacher' || cleanTerm === 'giangvien' || cleanTerm === 'gv')) {
+    if (!user && (cleanTerm === 'teacher' || cleanTerm === 'giangvien' || cleanTerm === 'gv')) {
       user = standards.teacher;
     }
     if (!user && (cleanTerm === 'linhtt' || cleanTerm === 'linh' || cleanTerm === 'qlphongmay' || cleanTerm === 'manager' || cleanTerm === 'qlpm' || cleanTerm === 'quanly')) {
