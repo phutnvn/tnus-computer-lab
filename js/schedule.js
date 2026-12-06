@@ -167,6 +167,7 @@ class ScheduleManager {
 
   formatDateLabel(dateStr, includeTodayTag = true) {
     if (!dateStr || dateStr === 'all') return 'Tất cả các ngày trong kỳ';
+    if (dateStr === 'upcoming_days') return 'Các ngày sắp diễn ra (từ hôm nay)';
     const parts = dateStr.split('-');
     if (parts.length !== 3) return dateStr;
     const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -186,12 +187,15 @@ class ScheduleManager {
     const today = this.getTodayDateStr();
     datesSet.add(today);
     const sortedDates = Array.from(datesSet).sort();
+    const upcomingCount = schedules.filter(s => s.date && s.date >= today).length;
 
-    let html = `<option value="all">📅 Tất cả các ngày (${schedules.length} ca)</option>`;
+    let html = `<option value="all" ${this.selectedDate === 'all' ? 'selected' : ''}>📅 Tất cả các ngày (${schedules.length} ca)</option>`;
+    html += `<option value="upcoming_days" ${this.selectedDate === 'upcoming_days' ? 'selected' : ''}>🔜 Các ngày sắp diễn ra (${upcomingCount} ca)</option>`;
     sortedDates.forEach(date => {
       const isSelected = this.selectedDate === date;
+      const dayCount = schedules.filter(s => s.date === date).length;
       const label = this.formatDateLabel(date, true);
-      html += `<option value="${date}" ${isSelected ? 'selected' : ''}>${label}</option>`;
+      html += `<option value="${date}" ${isSelected ? 'selected' : ''}>${label} (${dayCount} ca)</option>`;
     });
     return html;
   }
@@ -199,13 +203,14 @@ class ScheduleManager {
   init() {
     this.todayStr = this.getTodayDateStr();
 
-    // Luôn ưu tiên chọn ngày thực tế hôm nay nếu có lịch, hoặc ngày gần nhất
+    // Luôn ưu tiên chọn ngày thực tế hôm nay nếu có lịch, hoặc ngày sắp diễn ra gần nhất
     if (window.appState && window.appState.schedules) {
       if (window.appState.schedules.some(s => s.date === this.todayStr)) {
         this.selectedDate = this.todayStr;
       } else {
-        const allDates = [...new Set(window.appState.schedules.map(s => s.date))].sort();
-        this.selectedDate = allDates[allDates.length - 1] || this.todayStr;
+        const allDates = [...new Set(window.appState.schedules.map(s => s.date).filter(Boolean))].sort();
+        const nextDate = allDates.find(d => d >= this.todayStr);
+        this.selectedDate = nextDate || allDates[allDates.length - 1] || this.todayStr;
       }
     }
 
@@ -1004,10 +1009,14 @@ class ScheduleManager {
 
           <!-- Bộ lọc chi tiết -->
           <div class="flex flex-wrap items-center gap-2.5 pt-2.5 border-t border-slate-100 text-xs">
-            <!-- Nút chọn Hôm nay nhanh -->
+            <!-- Nút chọn Hôm nay nhanh & Các ngày sắp diễn ra -->
             <button onclick="window.scheduleManager.selectTodayQuick()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg font-bold transition flex items-center space-x-1">
               <i class="fa-solid fa-sun text-amber-500"></i>
               <span>Hôm nay (${new Date().getDate().toString().padStart(2, '0')}/${(new Date().getMonth() + 1).toString().padStart(2, '0')})</span>
+            </button>
+            <button onclick="window.scheduleManager.selectUpcomingDaysQuick()" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg font-bold transition flex items-center space-x-1" title="Xem toàn bộ lịch thực hành & lịch thi các ngày sắp diễn ra từ hôm nay">
+              <i class="fa-solid fa-calendar-week text-amber-600"></i>
+              <span>Các ngày sắp diễn ra</span>
             </button>
 
             <!-- Chọn ngày trong học kỳ -->
@@ -1075,8 +1084,10 @@ class ScheduleManager {
   updateKPIs() {
     const schedules = window.appState.schedules || [];
     const total = schedules.length;
-    const todayTarget = this.selectedDate === 'all' ? this.getTodayDateStr() : this.selectedDate;
-    const todayList = schedules.filter(s => s.date === todayTarget);
+    const todayStr = this.getTodayDateStr();
+    const todayList = this.selectedDate === 'upcoming_days'
+      ? schedules.filter(s => s.date && s.date >= todayStr)
+      : schedules.filter(s => s.date === (this.selectedDate === 'all' ? todayStr : this.selectedDate));
     const liveCount = schedules.filter(s => s.status === 'Đang diễn ra').length;
     const totalStudents = schedules.reduce((sum, s) => sum + (parseInt(s.studentCount, 10) || 0), 0);
 
@@ -1100,6 +1111,46 @@ class ScheduleManager {
     if (dateSelect) dateSelect.value = this.selectedDate;
     this.renderMainContent();
     this.updateKPIs();
+  }
+
+  // Xem toàn bộ lịch các ngày sắp diễn ra (từ hôm nay trở đi)
+  selectUpcomingDaysQuick() {
+    this.selectedDate = 'upcoming_days';
+    this.currentPage = 1;
+    const dateSelect = document.getElementById('sch-date-select');
+    if (dateSelect) dateSelect.value = 'upcoming_days';
+    if (this.viewMode === 'matrix') {
+      this.switchViewMode('list');
+    } else {
+      this.renderMainContent();
+    }
+    this.updateKPIs();
+  }
+
+  // Chuyển nhanh đến 1 ngày cụ thể (từ thanh ngày sắp diễn ra trên Ma trận)
+  selectSpecificDate(dateStr) {
+    this.selectedDate = dateStr;
+    this.currentPage = 1;
+    const dateSelect = document.getElementById('sch-date-select');
+    if (dateSelect) dateSelect.value = dateStr;
+    this.renderMainContent();
+    this.updateKPIs();
+  }
+
+  // Điều hướng ngày trước / ngày sau có lịch trong kỳ
+  stepDate(direction) {
+    const schedules = window.appState.schedules || [];
+    const dates = [...new Set(schedules.map(s => s.date).filter(Boolean))].sort();
+    if (dates.length === 0) return;
+    const cur = (this.selectedDate === 'all' || this.selectedDate === 'upcoming_days') ? this.getTodayDateStr() : this.selectedDate;
+    let idx = dates.indexOf(cur);
+    if (idx === -1) {
+      idx = direction > 0 ? dates.findIndex(d => d >= cur) : dates.findLastIndex(d => d <= cur);
+      if (idx === -1) idx = direction > 0 ? dates.length - 1 : 0;
+    } else {
+      idx = Math.max(0, Math.min(dates.length - 1, idx + direction));
+    }
+    this.selectSpecificDate(dates[idx]);
   }
 
   // Gán sự kiện cho các điều khiển
@@ -1168,7 +1219,11 @@ class ScheduleManager {
   getFilteredSchedules() {
     let list = [...(window.appState.schedules || [])];
 
-    if (this.selectedDate && this.selectedDate !== 'all') {
+    const todayStr = this.getTodayDateStr();
+    if (this.selectedDate === 'upcoming_days') {
+      list = list.filter(s => s.date && s.date >= todayStr);
+      list.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.startTime || '').localeCompare(b.startTime || ''));
+    } else if (this.selectedDate && this.selectedDate !== 'all') {
       list = list.filter(s => s.date === this.selectedDate);
     }
 
@@ -1233,8 +1288,13 @@ class ScheduleManager {
   // VIEW MODE 1: MA TRẬN THỜI KHÓA BIỂU 4 PHÒNG MÁY (WEEKLY MATRIX VIEW)
   // =========================================================================
   buildMatrixViewHtml() {
-    const targetDate = this.selectedDate === 'all' ? this.getTodayDateStr() : this.selectedDate;
-    const dateSchedules = (window.appState.schedules || []).filter(s => s.date === targetDate);
+    const allSchedules = window.appState.schedules || [];
+    const todayStr = this.getTodayDateStr();
+    const upcomingDates = [...new Set(allSchedules.filter(s => s.date && s.date >= todayStr).map(s => s.date))].sort();
+    const targetDate = (this.selectedDate === 'all' || this.selectedDate === 'upcoming_days')
+      ? (allSchedules.some(s => s.date === todayStr) ? todayStr : (upcomingDates[0] || todayStr))
+      : this.selectedDate;
+    const dateSchedules = allSchedules.filter(s => s.date === targetDate);
     const curUser = window.appState.currentUser;
     const role = curUser ? (window.normalizeRole ? window.normalizeRole(curUser.role) : curUser.role) : 'student';
     const canManageShift = (role === 'admin' || role === 'lab_manager' || role === 'teacher');
@@ -1273,18 +1333,42 @@ class ScheduleManager {
 
     return `
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <!-- Tiêu đề ngày trên Ma trận -->
+        <!-- Tiêu đề ngày trên Ma trận & Thanh chuyển nhanh các ngày sắp diễn ra -->
         <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center space-x-2">
             <span class="w-3 h-3 rounded-full bg-blue-600"></span>
             <span class="font-bold text-slate-800 text-sm">Thời Khóa Biểu Ngày ${this.formatDateLabel(targetDate, true)}</span>
-            <span class="text-xs text-slate-500 font-medium">(${dateSchedules.length} ca học đã được xếp phòng)</span>
+            <span class="text-xs text-slate-500 font-medium">(${dateSchedules.length} ca đã được xếp phòng)</span>
           </div>
           <div class="flex items-center space-x-3 text-xs">
             <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 mr-1.5 animate-pulse"></span>Đang diễn ra</span>
             <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5"></span>Sắp diễn ra</span>
             <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 mr-1.5"></span>Đã hoàn thành</span>
           </div>
+        </div>
+
+        <!-- Thanh chọn nhanh các ngày sắp diễn ra -->
+        <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto text-xs">
+          <button onclick="window.scheduleManager.stepDate(-1)" class="px-2 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold shrink-0" title="Ngày có lịch trước đó">
+            <i class="fa-solid fa-chevron-left text-[10px] mr-1"></i>Trước
+          </button>
+          <span class="text-[11px] font-bold text-slate-500 shrink-0 ml-1">Sắp diễn ra:</span>
+          ${upcomingDates.length > 0 ? upcomingDates.slice(0, 14).map(d => {
+            const p = d.split('-');
+            const shortLabel = `${p[2]}/${p[1]}`;
+            const cnt = allSchedules.filter(s => s.date === d).length;
+            const isActive = d === targetDate;
+            return `
+              <button onclick="window.scheduleManager.selectSpecificDate('${d}')" 
+                class="px-2.5 py-1 rounded-md font-bold transition shrink-0 border ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-amber-50/70 hover:bg-amber-100 text-amber-900 border-amber-200'}" 
+                title="${this.formatDateLabel(d, true)} (${cnt} ca)">
+                ${shortLabel} <span class="text-[10px] opacity-80">(${cnt})</span>
+              </button>
+            `;
+          }).join('') : '<span class="text-[11px] text-slate-400 italic">Không có ngày sắp tới</span>'}
+          <button onclick="window.scheduleManager.stepDate(1)" class="px-2 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold shrink-0 ml-auto" title="Ngày có lịch tiếp theo">
+            Sau<i class="fa-solid fa-chevron-right text-[10px] ml-1"></i>
+          </button>
         </div>
 
         <div class="overflow-x-auto">
