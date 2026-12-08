@@ -286,8 +286,73 @@
 }
 
 /* ==========================================================================
-   HOÀN THIỆN GIAO DIỆN HIỆN ĐẠI (UI/UX POLISH & RESPONSIVENESS)
+   HOÀN THIỆN GIAO DIỆN HIỆN ĐẠI (UI/UX POLISH, ACCESSIBILITY & RESPONSIVENESS)
+   Chuẩn UIUX Designer: WCAG AA, Focus-Visible, Reduced Motion, Tabular Nums
    ========================================================================== */
+
+/* Bổ sung lớp đổ bóng & kích thước tinh chỉnh tương thích Tailwind CSS v3 CDN */
+.shadow-2xs {
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+}
+.shadow-xs {
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+}
+.h-4\.5 {
+  height: 1.125rem;
+}
+.w-6\.5 {
+  width: 1.625rem;
+}
+.h-6\.5 {
+  height: 1.625rem;
+}
+.p-4\.5 {
+  padding: 1.125rem;
+}
+
+/* Căn chỉnh số liệu không giật (Tabular Figures) cho KPI, bảng, đồng hồ */
+.tabular-nums,
+[id^="kpi-"],
+#dashboard-realtime-clock,
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessibility: Vòng focus rõ ràng chỉ hiện khi điều hướng bằng bàn phím */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #1976D2 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.16);
+}
+
+/* Con trỏ bàn tay chuẩn hóa cho mọi thành phần tương tác */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+/* Thanh cuộn tối thanh lịch riêng cho Sidebar màu xanh Navy (#12345A) */
+#app-sidebar nav::-webkit-scrollbar {
+  width: 5px;
+}
+#app-sidebar nav::-webkit-scrollbar-track {
+  background: rgba(11, 34, 60, 0.35);
+}
+#app-sidebar nav::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 9999px;
+}
+#app-sidebar nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
 
 /* Hiệu ứng chuyển động mượt mà cho các Tab */
 .tab-content-panel {
@@ -305,13 +370,47 @@
   }
 }
 
-/* Thẻ chỉ số KPI tương tác cao cấp */
+/* Thẻ chỉ số KPI tương tác cao cấp (Elevation & Micro-Interaction) */
 .kpi-stat-card {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s ease;
 }
 .kpi-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px rgba(18, 52, 90, 0.12), 0 4px 8px -4px rgba(18, 52, 90, 0.06);
+}
+
+/* Thẻ phòng máy tương tác trên Dashboard */
+.lab-monitor-card {
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s ease;
+}
+.lab-monitor-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 14px 28px -10px rgba(25, 118, 210, 0.16), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+}
+
+/* Bảng dữ liệu hiện đại: Header dính, hàng sáng mượt khi di chuột */
+table thead th {
+  letter-spacing: 0.025em;
+}
+table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+/* Form controls thống nhất cảm giác nhập liệu */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="search"],
+input[type="number"],
+select,
+textarea {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 /* Badge trạng thái phát sáng tinh tế */
@@ -340,11 +439,15 @@
 }
 
 /* Thanh điều hướng Tab Sidebar cao cấp */
-.nav-tab-link {
+.nav-tab-link,
+.nav-admin-sublink {
   position: relative;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
-/* Sidebar link active styling (đồng bộ với .nav-tab-active) */
+.nav-tab-link:hover,
+.nav-admin-sublink:hover {
+  transform: translateX(2px);
+}
 
 /* Lớp phủ mờ Backdrop cho điện thoại di động */
 #sidebar-backdrop {
@@ -356,6 +459,16 @@
 .data-table-container {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+/* Tôn trọng thiết lập giảm chuyển động của hệ điều hành (WCAG Accessibility) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* In ấn chuẩn tài liệu A4 */
