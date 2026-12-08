@@ -72,6 +72,16 @@ function loadState() {
         window.appState.schedules = window.appState.schedules.concat(curWeekItems);
       }
 
+      // Tự động dọn bỏ các lịch giảng dạy thực hành đã kết thúc của GV Vũ Thị Phương khỏi cache trình duyệt (giữ nguyên lịch thi EXAM-)
+      if (Array.isArray(window.appState.schedules)) {
+        window.appState.schedules = window.appState.schedules.filter(s => {
+          const isExam = (s.type === 'Thi kết thúc học phần') || (s.id && String(s.id).startsWith('EXAM-'));
+          const isVuThiPhuong = /vũ\s*thị\s*phương/i.test(String(s.lecturer || ''));
+          if (isVuThiPhuong && !isExam) return false;
+          return true;
+        });
+      }
+
       // Chuẩn hóa và nâng cấp toàn bộ ca học theo bảng Tiết học TNUS chuẩn thời gian thực (bảo toàn khung giờ riêng của ca thi)
       if (Array.isArray(window.appState.schedules)) {
         window.appState.schedules.forEach(s => {
