@@ -644,8 +644,8 @@ class LabSimulation {
     
     const isPartitionRoom = (lab.id === 'PM1' || lab.id === 'PM2');
     const isInteractiveRoom = (lab.id === 'PM3' || lab.id === 'PM4');
-    const roomWidth = (lab.id === 'PM1' || lab.id === 'PM2') ? 1120 : 1040;
-    const roomHeight = (lab.id === 'PM1' || lab.id === 'PM2') ? 700 : 760;
+    const roomWidth = (lab.id === 'PM1' || lab.id === 'PM2') ? 1120 : 1080;
+    const roomHeight = (lab.id === 'PM1' || lab.id === 'PM2') ? 700 : 780;
 
     // Tính toán số liệu thống kê chế độ xem
     const activeComps = labComputers.filter(c => c.powerState === 'on');
@@ -659,37 +659,57 @@ class LabSimulation {
            style="width: ${roomWidth}px; min-height: ${roomHeight}px;">
         
         <!-- KIẾN TRÚC THỰC TẾ PHÒNG MÁY TẦNG 5 - NHÀ A1 (THEO ẢNH CHỤP THỰC TẾ) -->
-        <!-- TƯỜNG TRÁI: 2 CỬA RA VÀO HÀNH LANG KHUNG XANH LÁ -->
-        <div class="absolute top-36 -left-4 bg-emerald-100 border-2 border-emerald-700 px-2 py-2.5 rounded-md text-[9px] font-extrabold text-emerald-900 shadow-md flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Cửa chính phía trước (khung xanh lá)">
+        <!-- TƯỜNG TRÁI: 2 CỬA RA VÀO HÀNH LANG KHUNG XANH LÁ + QUẠT TREO TƯỜNG TRỤ GIỮA -->
+        <div class="absolute top-32 -left-4 bg-emerald-100 border-2 border-emerald-700 px-2 py-2.5 rounded-md text-[9px] font-extrabold text-emerald-900 shadow-md flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Cửa chính phía trước (khung xanh ngọc)">
           <i class="fa-solid fa-door-open text-emerald-700"></i>
           <span>CỬA CHÍNH 1</span>
         </div>
-        <div class="absolute bottom-24 -left-4 bg-emerald-100 border-2 border-emerald-700 px-2 py-2.5 rounded-md text-[9px] font-extrabold text-emerald-900 shadow-md flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Cửa phụ phía sau (khung xanh lá)">
+        ${isInteractiveRoom ? `
+          <div class="absolute top-1/2 -translate-y-1/2 -left-3.5 bg-slate-100 border border-slate-400 px-1 py-2 rounded-md text-[8px] font-bold text-slate-700 shadow-sm flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Quạt treo tường gắn trụ giữa 2 cửa hành lang">
+            <i class="fa-solid fa-fan text-slate-600"></i>
+            <span>QUẠT TƯỜNG</span>
+          </div>
+        ` : ''}
+        <div class="absolute bottom-24 -left-4 bg-emerald-100 border-2 border-emerald-700 px-2 py-2.5 rounded-md text-[9px] font-extrabold text-emerald-900 shadow-md flex flex-col items-center gap-1" style="writing-mode: vertical-rl; transform: rotate(180deg);" title="Cửa sau 2 cánh (khung xanh ngọc)">
           <i class="fa-solid fa-door-open text-emerald-700"></i>
-          <span>CỬA VÀO 2</span>
+          <span>${isInteractiveRoom ? 'CỬA SAU 2' : 'CỬA VÀO 2'}</span>
         </div>
 
-        <!-- TƯỜNG PHẢI: CỬA SỔ LỚN RÈM NÂU/CAM + ĐIỀU HÒA + QUẠT -->
-        <div class="absolute top-32 -right-3.5 w-3 h-44 ${isInteractiveRoom ? 'bg-orange-200 border-orange-600' : 'bg-amber-200 border-amber-700'} border-2 rounded-sm shadow-sm flex items-center justify-center" title="Cửa sổ lớn rèm dọc">
-          <span class="text-[7px] font-bold ${isInteractiveRoom ? 'text-orange-950' : 'text-amber-900'}" style="writing-mode: vertical-rl;">${isInteractiveRoom ? 'CỬA SỔ • RÈM CAM' : 'CỬA SỔ • RÈM NÂU'}</span>
+        <!-- TƯỜNG PHẢI: 2 KHUNG CỬA SỔ LỚN RÈM CAM/NÂU + QUẠT TƯỜNG TRỤ GIỮA + 2 ĐIỀU HÒA -->
+        <div class="absolute top-28 -right-3.5 w-3.5 h-48 ${isInteractiveRoom ? 'bg-orange-200 border-orange-600' : 'bg-amber-200 border-amber-700'} border-2 rounded-sm shadow-sm flex items-center justify-center" title="Khung cửa sổ lớn rèm cam (khu trước)">
+          <span class="text-[7px] font-bold ${isInteractiveRoom ? 'text-orange-950' : 'text-amber-900'}" style="writing-mode: vertical-rl;">${isInteractiveRoom ? 'CỬA SỔ • RÈM CAM 1' : 'CỬA SỔ • RÈM NÂU'}</span>
         </div>
-        <div class="absolute bottom-36 -right-3.5 w-3 h-40 ${isInteractiveRoom ? 'bg-orange-200 border-orange-600' : 'bg-amber-200 border-amber-700'} border-2 rounded-sm shadow-sm flex items-center justify-center" title="Cửa sổ rèm dọc">
-          <span class="text-[7px] font-bold ${isInteractiveRoom ? 'text-orange-950' : 'text-amber-900'}" style="writing-mode: vertical-rl;">${isInteractiveRoom ? 'CỬA SỔ • RÈM CAM' : 'CỬA SỔ • RÈM NÂU'}</span>
+        ${isInteractiveRoom ? `
+          <div class="absolute top-1/2 -translate-y-1/2 -right-3.5 bg-slate-100 border border-slate-400 px-1 py-2 rounded-md text-[8px] font-bold text-slate-700 shadow-sm flex flex-col items-center gap-1" style="writing-mode: vertical-rl;" title="Quạt treo tường gắn trụ giữa 2 khung cửa sổ rèm cam">
+            <i class="fa-solid fa-fan text-slate-600"></i>
+            <span>QUẠT TƯỜNG</span>
+          </div>
+        ` : ''}
+        <div class="absolute bottom-28 -right-3.5 w-3.5 h-48 ${isInteractiveRoom ? 'bg-orange-200 border-orange-600' : 'bg-amber-200 border-amber-700'} border-2 rounded-sm shadow-sm flex items-center justify-center" title="Khung cửa sổ lớn rèm cam (khu sau)">
+          <span class="text-[7px] font-bold ${isInteractiveRoom ? 'text-orange-950' : 'text-amber-900'}" style="writing-mode: vertical-rl;">${isInteractiveRoom ? 'CỬA SỔ • RÈM CAM 2' : 'CỬA SỔ • RÈM NÂU'}</span>
         </div>
 
-        <!-- BÌNH PCCC CỨU HỎA -->
+        <!-- BÌNH PCCC CỨU HỎA & CAMERA TƯỜNG SAU -->
         <div class="absolute -bottom-3.5 left-12 bg-rose-50 border-2 border-rose-500 px-2.5 py-0.5 rounded text-[9px] font-bold text-rose-800 flex items-center shadow-md">
           <i class="fa-solid fa-fire-extinguisher mr-1 text-rose-600"></i>BÌNH PCCC CO2
         </div>
+        ${isInteractiveRoom ? `
+          <div class="absolute -bottom-3.5 left-1/2 -translate-x-1/2 bg-slate-800 text-slate-100 border border-slate-600 px-2.5 py-0.5 rounded text-[9px] font-semibold flex items-center gap-1.5 shadow-md" title="Camera an ninh gắn giữa tường sau phòng máy">
+            <i class="fa-solid fa-video text-sky-400"></i><span>CAMERA TƯỜNG SAU</span>
+          </div>
+          <div class="absolute -bottom-3.5 right-10 bg-sky-50 border border-sky-300 px-2.5 py-0.5 rounded text-[9px] font-semibold text-sky-900 flex items-center gap-1.5 shadow-sm" title="Hệ thống quạt đảo trần & đèn LED panel âm trần">
+            <i class="fa-solid fa-fan text-sky-600"></i><span>QUẠT ĐẢO TRẦN • ĐÈN LED PANEL</span>
+          </div>
+        ` : ''}
 
         <!-- CAMERA & THIẾT BỊ TRẦN -->
         <div class="absolute top-3 left-8 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded text-[9px] font-semibold text-slate-700 shadow-2xs flex items-center gap-1">
-          <i class="fa-solid fa-video text-blue-600"></i><span>${isInteractiveRoom ? 'Camera giám sát & Bảng nội quy' : 'Camera & Máy chiếu trần'}</span>
+          <i class="fa-solid fa-video text-blue-600"></i><span>${isInteractiveRoom ? 'Camera trước & Màn chiếu cuốn trần' : 'Camera & Máy chiếu trần'}</span>
         </div>
 
         <!-- ĐIỀU HÒA KHÔNG KHÍ & QUẠT TREO TƯỜNG PHẢI -->
         <div class="absolute top-3 right-8 bg-cyan-50 border border-cyan-300 px-2 py-0.5 rounded text-[9px] font-semibold text-cyan-800 shadow-sm flex items-center gap-1.5">
-          <i class="fa-solid fa-wind text-cyan-500 animate-pulse"></i><span>${isInteractiveRoom ? '2 ĐIỀU HÒA (24°C) • QUẠT TRẦN/TƯỜNG' : 'ĐIỀU HÒA (24°C) • QUẠT TRẦN/TƯỜNG'}</span>
+          <i class="fa-solid fa-wind text-cyan-500"></i><span>${isInteractiveRoom ? '2 ĐIỀU HÒA TREO TƯỜNG PHẢI (24°C) • 2 QUẠT TƯỜNG' : 'ĐIỀU HÒA (24°C) • QUẠT TRẦN/TƯỜNG'}</span>
         </div>
 
         ${isPartitionRoom ? `
@@ -822,11 +842,11 @@ class LabSimulation {
         deskStyle: 'partition'
       });
     } else if (lab.id === 'PM3' || lab.id === 'PM4') {
-      html += this.renderAisleLayout(labComputers, {
-        sectionTitle: 'Dãy máy Dell OptiPlex đồng bộ (6 hàng × [1 trái | Lối đi | 3 phải] = 24 máy • Bàn mở không vách ngăn)',
+      html += this.renderDualAisleLayout(labComputers, {
+        sectionTitle: 'Bố cục thực tế Dell OptiPlex (6 hàng × [1 trái | Lối đi chính | 2 giữa ghép đôi | Lối đi phụ | 1 phải] = 24 máy • Bàn gỗ mở không vách ngăn)',
         leftCols: 1,
-        rightCols: 3,
-        deskStyle: 'open'
+        centerCols: 2,
+        rightCols: 1
       });
     }
 
@@ -903,6 +923,83 @@ class LabSimulation {
             ${rightComps.length > 0
               ? rightComps.map(c => this.renderWorkstationCard(c)).join('')
               : `<div class="col-span-${rightCols} flex items-center justify-center text-[10px] text-slate-400 italic">Khoảng trống kỹ thuật</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    html += `</div>`;
+    return html;
+  }
+
+  // Bố cục 2 lối đi thực tế theo ảnh chụp PM3, PM4: [1 máy trái | Lối đi chính | 2 máy giữa ghép đôi | Lối đi phụ | 1 máy phải]
+  renderDualAisleLayout(computers, options = {}) {
+    const {
+      sectionTitle = '',
+      startRowIndex = 1,
+      leftCols = 1,
+      centerCols = 2,
+      rightCols = 1
+    } = options;
+
+    let html = '';
+    if (sectionTitle) {
+      html += `
+        <div class="text-[11px] font-semibold text-slate-600 mb-2 uppercase tracking-wide flex items-center">
+          <span class="mr-2">${sectionTitle}</span>
+          <div class="flex-grow h-px bg-slate-200 dark:bg-slate-700"></div>
+        </div>
+      `;
+    }
+
+    const gridCols = `${leftCols}fr 48px ${centerCols}fr 34px ${rightCols}fr`;
+    const deskClass = 'bg-amber-50/45 border-2 border-amber-300/75';
+
+    html += `
+      <div class="grid items-center gap-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider" style="grid-template-columns: ${gridCols};">
+        <div class="text-center bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-md py-1 px-1.5">Dãy Trái (1 máy • Cửa hành lang)</div>
+        <div class="text-center text-slate-500 text-[9px]">Lối chính</div>
+        <div class="text-center bg-sky-50 text-sky-900 border border-sky-200 rounded-md py-1 px-1.5">Dãy Giữa (2 máy ghép đôi • Bàn mở)</div>
+        <div class="text-center text-slate-400 text-[9px]">Lối phụ</div>
+        <div class="text-center bg-orange-50 text-orange-900 border border-orange-200 rounded-md py-1 px-1.5">Dãy Phải (1 máy • Rèm cam)</div>
+      </div>
+      <div class="space-y-2.5">
+    `;
+
+    const perRow = leftCols + centerCols + rightCols;
+    for (let i = 0; i < computers.length; i += perRow) {
+      const rowNum = startRowIndex + Math.floor(i / perRow);
+      const rowComps = computers.slice(i, i + perRow);
+      const leftComps = rowComps.slice(0, leftCols);
+      const centerComps = rowComps.slice(leftCols, leftCols + centerCols);
+      const rightComps = rowComps.slice(leftCols + centerCols, perRow);
+
+      html += `
+        <div class="grid items-stretch gap-2.5" style="grid-template-columns: ${gridCols};">
+          <!-- Dãy trái (1 máy đơn sát cửa hành lang xanh lá) -->
+          <div class="grid gap-2 p-2 rounded-xl ${deskClass} shadow-2xs relative" style="grid-template-columns: repeat(${leftCols}, minmax(0, 1fr));">
+            <span class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#12345A] text-white text-[9px] font-bold flex items-center justify-center shadow" title="Hàng ${rowNum}">H${rowNum}</span>
+            ${leftComps.map(c => this.renderWorkstationCard(c)).join('')}
+          </div>
+
+          <!-- Lối đi chính rộng -->
+          <div class="flex flex-col items-center justify-center border-x border-dashed border-slate-300 bg-slate-50/90 rounded-lg text-[8px] font-bold text-slate-400 tracking-widest select-none">
+            <span style="writing-mode: vertical-rl;">LỐI ĐI CHÍNH</span>
+          </div>
+
+          <!-- Dãy giữa (2 máy ghép đôi sát nhau) -->
+          <div class="grid gap-1.5 p-2 rounded-xl ${deskClass} shadow-2xs" style="grid-template-columns: repeat(${centerCols}, minmax(0, 1fr));">
+            ${centerComps.map(c => this.renderWorkstationCard(c)).join('')}
+          </div>
+
+          <!-- Lối đi phụ bên cửa sổ -->
+          <div class="flex flex-col items-center justify-center border-x border-dashed border-orange-200 bg-orange-50/35 rounded-lg text-[7.5px] font-bold text-orange-400 tracking-wider select-none">
+            <span style="writing-mode: vertical-rl;">LỐI PHỤ</span>
+          </div>
+
+          <!-- Dãy phải (1 máy đơn sát cửa sổ rèm cam) -->
+          <div class="grid gap-2 p-2 rounded-xl ${deskClass} shadow-2xs" style="grid-template-columns: repeat(${rightCols}, minmax(0, 1fr));">
+            ${rightComps.map(c => this.renderWorkstationCard(c)).join('')}
           </div>
         </div>
       `;

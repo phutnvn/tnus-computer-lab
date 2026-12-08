@@ -73,7 +73,7 @@ const INITIAL_LABS = [
     "status": "Đang hoạt động",
     "rows": 6,
     "cols": 4,
-    "layoutNote": "Bố cục thực tế: 6 hàng × (1 máy dãy trái + lối đi giữa + 3 máy dãy phải), màn hình tương tác trung tâm, 2 cửa xanh lá hành lang trái, cửa sổ rèm cam/nâu bên phải",
+    "layoutNote": "Bố cục thực tế: 6 hàng × [1 trái | Lối đi chính | 2 giữa ghép đôi | Lối đi phụ | 1 phải] = 24 máy bàn gỗ mở, màn hình tương tác + màn chiếu cuốn trung tâm, bàn GV & tủ mạng/Wi-Fi góc phải, 2 cửa xanh lá trái, 2 ô cửa sổ rèm cam + 2 điều hòa bên phải",
     "specs": {
       "type": "Đồng bộ Dell OptiPlex",
       "cpu": "Intel Core i5-10505 (3.20GHz up to 4.60GHz, 6 nhân 12 luồng)",
@@ -97,7 +97,7 @@ const INITIAL_LABS = [
     "status": "Đang hoạt động",
     "rows": 6,
     "cols": 4,
-    "layoutNote": "Bố cục thực tế: 6 hàng × (1 máy dãy trái + lối đi giữa + 3 máy dãy phải), màn hình tương tác trung tâm, 2 cửa xanh lá hành lang trái, cửa sổ rèm cam/nâu bên phải",
+    "layoutNote": "Bố cục thực tế: 6 hàng × [1 trái | Lối đi chính | 2 giữa ghép đôi | Lối đi phụ | 1 phải] = 24 máy bàn gỗ mở, màn hình tương tác + màn chiếu cuốn trung tâm, bàn GV & tủ mạng/Wi-Fi góc phải, 2 cửa xanh lá trái, 2 ô cửa sổ rèm cam + 2 điều hòa bên phải",
     "specs": {
       "type": "Đồng bộ Dell OptiPlex",
       "cpu": "Intel Core i5-10505 (3.20GHz up to 4.60GHz, 6 nhân 12 luồng)",
