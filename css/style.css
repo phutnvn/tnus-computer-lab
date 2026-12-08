@@ -461,6 +461,129 @@ textarea {
   scrollbar-color: #cbd5e1 #f8fafc;
 }
 
+/* ==========================================================================
+   PHƯƠNG ÁN 1: ACADEMIC ENTERPRISE (COLLAPSIBLE SIDEBAR, COMMAND PALETTE, DARK MODE)
+   ========================================================================== */
+
+/* Sidebar thu gọn (Desktop 256px <-> 72px) */
+#app-sidebar {
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+}
+
+@media (min-width: 1024px) {
+  #app-sidebar.sidebar-collapsed {
+    width: 72px !important;
+  }
+  #app-sidebar.sidebar-collapsed .sidebar-label,
+  #app-sidebar.sidebar-collapsed .sidebar-section-title,
+  #app-sidebar.sidebar-collapsed .sidebar-brand-text,
+  #app-sidebar.sidebar-collapsed .sidebar-footer-stats {
+    display: none !important;
+  }
+  #app-sidebar.sidebar-collapsed .sidebar-brand-row {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #app-sidebar.sidebar-collapsed nav {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #app-sidebar.sidebar-collapsed .nav-tab-link,
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink {
+    justify-content: center;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+  }
+  #app-sidebar.sidebar-collapsed .nav-tab-link > *,
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink > * {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  #app-sidebar.sidebar-collapsed #btn-toggle-sidebar-collapse {
+    position: absolute;
+    right: -11px;
+    top: 22px;
+    background: #1976D2;
+    color: #ffffff;
+    border: 2px solid #F4F6F9;
+    box-shadow: 0 2px 8px rgba(18, 52, 90, 0.25);
+    z-index: 50;
+  }
+  #app-sidebar.sidebar-collapsed #btn-toggle-sidebar-collapse i {
+    transform: rotate(180deg);
+  }
+}
+
+/* Command Palette (Ctrl + K) */
+.cmd-item-active {
+  background-color: #eff6ff !important;
+  color: #12345A !important;
+  border-color: #bfdbfe !important;
+}
+
+/* Chế độ nền tối tùy chọn (Academic Dark Mode) */
+html.dark body {
+  background-color: #0b1220 !important;
+  color: #e2e8f0 !important;
+}
+html.dark header {
+  background-color: rgba(15, 23, 42, 0.96) !important;
+  border-color: #1e293b !important;
+}
+html.dark header h1,
+html.dark #current-user-display {
+  color: #f1f5f9 !important;
+}
+html.dark #main-breadcrumb-bar,
+html.dark #app-main-footer > div,
+html.dark main .bg-white {
+  background-color: #111c30 !important;
+  border-color: #1f2f4a !important;
+  color: #e2e8f0 !important;
+}
+html.dark main .text-slate-900,
+html.dark main .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+html.dark main .text-slate-600,
+html.dark main .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html.dark main .border-slate-100,
+html.dark main .border-slate-200 {
+  border-color: #1e293b !important;
+}
+html.dark main .bg-slate-50,
+html.dark main .bg-slate-100 {
+  background-color: #17253d !important;
+}
+html.dark #btn-user-profile-header,
+html.dark #btn-header-notifications,
+html.dark #btn-header-change-password,
+html.dark #btn-header-cmd-palette,
+html.dark #btn-header-theme-toggle,
+html.dark #header-backup-controls {
+  background-color: #17253d !important;
+  border-color: #273a59 !important;
+  color: #e2e8f0 !important;
+}
+html.dark #header-backup-controls button {
+  color: #e2e8f0 !important;
+}
+html.dark #header-backup-controls button:hover {
+  background-color: #1e3150 !important;
+}
+html.dark #global-command-palette .cmd-dialog {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+html.dark .cmd-item-active {
+  background-color: #1e3a5f !important;
+  color: #ffffff !important;
+}
+
 /* Tôn trọng thiết lập giảm chuyển động của hệ điều hành (WCAG Accessibility) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

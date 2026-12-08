@@ -518,6 +518,129 @@ textarea {
   scrollbar-color: #cbd5e1 #f8fafc;
 }
 
+/* ==========================================================================
+   PHƯƠNG ÁN 1: ACADEMIC ENTERPRISE (COLLAPSIBLE SIDEBAR, COMMAND PALETTE, DARK MODE)
+   ========================================================================== */
+
+/* Sidebar thu gọn (Desktop 256px <-> 72px) */
+#app-sidebar {
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+}
+
+@media (min-width: 1024px) {
+  #app-sidebar.sidebar-collapsed {
+    width: 72px !important;
+  }
+  #app-sidebar.sidebar-collapsed .sidebar-label,
+  #app-sidebar.sidebar-collapsed .sidebar-section-title,
+  #app-sidebar.sidebar-collapsed .sidebar-brand-text,
+  #app-sidebar.sidebar-collapsed .sidebar-footer-stats {
+    display: none !important;
+  }
+  #app-sidebar.sidebar-collapsed .sidebar-brand-row {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #app-sidebar.sidebar-collapsed nav {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #app-sidebar.sidebar-collapsed .nav-tab-link,
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink {
+    justify-content: center;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+  }
+  #app-sidebar.sidebar-collapsed .nav-tab-link > *,
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink > * {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  #app-sidebar.sidebar-collapsed #btn-toggle-sidebar-collapse {
+    position: absolute;
+    right: -11px;
+    top: 22px;
+    background: #1976D2;
+    color: #ffffff;
+    border: 2px solid #F4F6F9;
+    box-shadow: 0 2px 8px rgba(18, 52, 90, 0.25);
+    z-index: 50;
+  }
+  #app-sidebar.sidebar-collapsed #btn-toggle-sidebar-collapse i {
+    transform: rotate(180deg);
+  }
+}
+
+/* Command Palette (Ctrl + K) */
+.cmd-item-active {
+  background-color: #eff6ff !important;
+  color: #12345A !important;
+  border-color: #bfdbfe !important;
+}
+
+/* Chế độ nền tối tùy chọn (Academic Dark Mode) */
+html.dark body {
+  background-color: #0b1220 !important;
+  color: #e2e8f0 !important;
+}
+html.dark header {
+  background-color: rgba(15, 23, 42, 0.96) !important;
+  border-color: #1e293b !important;
+}
+html.dark header h1,
+html.dark #current-user-display {
+  color: #f1f5f9 !important;
+}
+html.dark #main-breadcrumb-bar,
+html.dark #app-main-footer > div,
+html.dark main .bg-white {
+  background-color: #111c30 !important;
+  border-color: #1f2f4a !important;
+  color: #e2e8f0 !important;
+}
+html.dark main .text-slate-900,
+html.dark main .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+html.dark main .text-slate-600,
+html.dark main .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html.dark main .border-slate-100,
+html.dark main .border-slate-200 {
+  border-color: #1e293b !important;
+}
+html.dark main .bg-slate-50,
+html.dark main .bg-slate-100 {
+  background-color: #17253d !important;
+}
+html.dark #btn-user-profile-header,
+html.dark #btn-header-notifications,
+html.dark #btn-header-change-password,
+html.dark #btn-header-cmd-palette,
+html.dark #btn-header-theme-toggle,
+html.dark #header-backup-controls {
+  background-color: #17253d !important;
+  border-color: #273a59 !important;
+  color: #e2e8f0 !important;
+}
+html.dark #header-backup-controls button {
+  color: #e2e8f0 !important;
+}
+html.dark #header-backup-controls button:hover {
+  background-color: #1e3150 !important;
+}
+html.dark #global-command-palette .cmd-dialog {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+html.dark .cmd-item-active {
+  background-color: #1e3a5f !important;
+  color: #ffffff !important;
+}
+
 /* Tôn trọng thiết lập giảm chuyển động của hệ điều hành (WCAG Accessibility) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -553,19 +676,23 @@ textarea {
     <!-- LỚP PHỦ MỜ KHI MỞ MENU TRÊN ĐIỆN THOẠI -->
     <div id="sidebar-backdrop" onclick="window.toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden transition-opacity"></div>
 
-    <!-- ==================== SIDEBAR TRÁI (#12345A) ==================== -->
+    <!-- ==================== SIDEBAR TRÁI (#12345A • ACADEMIC ENTERPRISE) ==================== -->
     <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-[#12345A] text-white flex flex-col flex-shrink-0 z-40 transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none border-r border-white/10">
       <!-- Logo & Tiêu đề thương hiệu trường -->
-      <div class="p-4 border-b border-white/10 flex items-center justify-between bg-[#0B223C]/70">
-        <div class="flex items-center space-x-3">
+      <div class="sidebar-brand-row p-4 border-b border-white/10 flex items-center justify-between bg-[#0B223C]/70 relative">
+        <div class="flex items-center space-x-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1976D2] to-cyan-500 flex items-center justify-center text-white shadow-lg font-black text-lg shrink-0 border border-white/20">
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
-          <div>
-            <h1 class="font-extrabold text-xs tracking-tight leading-tight text-white uppercase">TNUS COMPUTER LAB</h1>
-            <p class="text-[10px] text-sky-300 font-semibold tracking-wide mt-0.5">Khoa Toán - Tin, ĐH Khoa học</p>
+          <div class="sidebar-brand-text min-w-0">
+            <h1 class="font-extrabold text-xs tracking-tight leading-tight text-white uppercase truncate">TNUS COMPUTER LAB</h1>
+            <p class="text-[10px] text-sky-300 font-semibold tracking-wide mt-0.5 truncate">Khoa Toán - Tin, ĐH Khoa học</p>
           </div>
         </div>
+        <!-- Nút thu gọn / mở rộng Sidebar trên máy tính -->
+        <button id="btn-toggle-sidebar-collapse" onclick="window.toggleSidebarCollapse && window.toggleSidebarCollapse()" class="hidden lg:flex w-6.5 h-6.5 items-center justify-center rounded-lg text-sky-200 hover:text-white hover:bg-white/15 transition shrink-0 cursor-pointer" title="Thu gọn / Mở rộng thanh điều hướng">
+          <i class="fa-solid fa-angles-left text-[11px] transition-transform duration-200"></i>
+        </button>
         <button onclick="window.toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition" title="Đóng menu">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
@@ -573,81 +700,81 @@ textarea {
 
       <!-- Navigation Links -->
       <nav class="flex-grow p-3 space-y-1 overflow-y-auto text-sm">
-        <div id="sidebar-section-main" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 py-1.5">Điều khiển chính</div>
+        <div id="sidebar-section-main" class="sidebar-section-title text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 py-1.5">Điều khiển chính</div>
 
-        <a href="#dashboard" data-tab="dashboard" onclick="window.switchTab('dashboard'); return false;" class="nav-tab-link nav-tab-active flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-chart-pie w-5 text-center text-sky-400 text-sm"></i>
-          <span class="font-medium text-xs">Dashboard Tổng quan</span>
+        <a href="#dashboard" data-tab="dashboard" title="Dashboard Tổng quan" onclick="window.switchTab('dashboard'); return false;" class="nav-tab-link nav-tab-active flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-chart-pie w-5 text-center text-sky-400 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Dashboard Tổng quan</span>
         </a>
 
-        <a href="#simulation" data-tab="simulation" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-vr-cardboard w-5 text-center text-emerald-400 text-sm"></i>
-          <span class="font-medium text-xs">Sơ đồ Mô phỏng 2D</span>
+        <a href="#simulation" data-tab="simulation" title="Sơ đồ Mô phỏng 2D" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-vr-cardboard w-5 text-center text-emerald-400 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Sơ đồ Mô phỏng 2D</span>
         </a>
 
-        <a href="#computers" data-tab="computers" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-computer w-5 text-center text-amber-400 text-sm"></i>
-          <span class="font-medium text-xs">Quản lý Thiết bị (104 máy)</span>
+        <a href="#computers" data-tab="computers" title="Quản lý Thiết bị (104 máy)" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-computer w-5 text-center text-amber-400 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Quản lý Thiết bị (104 máy)</span>
         </a>
 
-        <div id="sidebar-section-ops" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Vận hành & Báo cáo</div>
+        <div id="sidebar-section-ops" class="sidebar-section-title text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Vận hành & Báo cáo</div>
 
-        <a href="#schedule" data-tab="schedule" onclick="window.switchTab('schedule'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-calendar-days w-5 text-center text-indigo-300 text-sm"></i>
-          <span class="font-medium text-xs">Lịch thực hành</span>
+        <a href="#schedule" data-tab="schedule" title="Lịch thực hành & Lịch thi" onclick="window.switchTab('schedule'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-calendar-days w-5 text-center text-indigo-300 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Lịch thực hành</span>
         </a>
 
-        <a href="#maintenance" data-tab="maintenance" onclick="window.switchTab('maintenance'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-wrench w-5 text-center text-rose-400 text-sm"></i>
-          <span class="font-medium text-xs">Bảo trì & Sự cố</span>
+        <a href="#maintenance" data-tab="maintenance" title="Bảo trì & Sự cố" onclick="window.switchTab('maintenance'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-wrench w-5 text-center text-rose-400 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Bảo trì & Sự cố</span>
         </a>
 
-        <a href="#reports" data-tab="reports" onclick="window.switchTab('reports'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-chart-column w-5 text-center text-teal-300 text-sm"></i>
-          <span class="font-medium text-xs">Báo cáo – Thống kê</span>
+        <a href="#reports" data-tab="reports" title="Báo cáo – Thống kê" onclick="window.switchTab('reports'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-chart-column w-5 text-center text-teal-300 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Báo cáo – Thống kê</span>
         </a>
 
-        <div id="sidebar-section-admin" class="text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Quản trị Hệ thống</div>
+        <div id="sidebar-section-admin" class="sidebar-section-title text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Quản trị Hệ thống</div>
 
-        <a href="#users" data-tab="users" onclick="window.openAdminSubSection && window.openAdminSubSection('users'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-users-gear w-5 text-center text-cyan-300 text-sm"></i>
-          <span class="font-medium text-xs">Quản lý Tài khoản</span>
+        <a href="#users" data-tab="users" title="Quản lý Tài khoản" onclick="window.openAdminSubSection && window.openAdminSubSection('users'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-users-gear w-5 text-center text-cyan-300 text-sm shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Quản lý Tài khoản</span>
         </a>
 
-        <a href="#users-roles" data-admin-sub="matrix" onclick="window.openAdminSubSection && window.openAdminSubSection('matrix'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-shield-halved w-5 text-center text-violet-300 text-xs"></i>
-          <span class="font-medium text-xs">Phân quyền Hệ thống</span>
+        <a href="#users-roles" data-admin-sub="matrix" title="Phân quyền Hệ thống" onclick="window.openAdminSubSection && window.openAdminSubSection('matrix'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-shield-halved w-5 text-center text-violet-300 text-xs shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Phân quyền Hệ thống</span>
         </a>
 
-        <a href="#users-logs" data-admin-sub="audit" onclick="window.openAdminSubSection && window.openAdminSubSection('audit'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-clock-rotate-left w-5 text-center text-amber-300 text-xs"></i>
-          <span class="font-medium text-xs">Nhật ký Hoạt động</span>
+        <a href="#users-logs" data-admin-sub="audit" title="Nhật ký Hoạt động" onclick="window.openAdminSubSection && window.openAdminSubSection('audit'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-clock-rotate-left w-5 text-center text-amber-300 text-xs shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Nhật ký Hoạt động</span>
         </a>
 
-        <a href="#users-backup" data-admin-sub="backup" onclick="window.openAdminSubSection && window.openAdminSubSection('backup'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-database w-5 text-center text-emerald-300 text-xs"></i>
-          <span class="font-medium text-xs">Sao lưu & Khôi phục</span>
+        <a href="#users-backup" data-admin-sub="backup" title="Sao lưu & Khôi phục" onclick="window.openAdminSubSection && window.openAdminSubSection('backup'); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-database w-5 text-center text-emerald-300 text-xs shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Sao lưu & Khôi phục</span>
         </a>
 
-        <a href="#system-config" data-admin-sub="config" onclick="window.openSystemConfigModal && window.openSystemConfigModal(); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-sliders w-5 text-center text-sky-300 text-xs"></i>
-          <span class="font-medium text-xs">Cấu hình Hệ thống</span>
+        <a href="#system-config" data-admin-sub="config" title="Cấu hình Hệ thống" onclick="window.openSystemConfigModal && window.openSystemConfigModal(); return false;" class="nav-admin-sublink flex items-center space-x-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <i class="fa-solid fa-sliders w-5 text-center text-sky-300 text-xs shrink-0"></i>
+          <span class="sidebar-label font-medium text-xs">Cấu hình Hệ thống</span>
         </a>
       </nav>
 
       <!-- Khối tóm tắt hệ thống góc dưới sidebar -->
-      <div class="p-3.5 m-3 rounded-xl bg-[#0B223C]/80 border border-white/10 text-xs">
+      <div class="sidebar-footer-stats p-3.5 m-3 rounded-xl bg-[#0B223C]/80 border border-white/10 text-xs">
         <div class="flex items-center justify-between text-slate-300 mb-2">
           <span>Quy mô hệ thống</span>
           <span class="font-bold text-emerald-400">Online</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-center text-[11px]">
           <div class="bg-[#12345A]/80 p-1.5 rounded border border-white/10">
-            <div class="font-bold text-white text-base">4</div>
+            <div class="font-bold text-white text-base tabular-nums">4</div>
             <div class="text-slate-300 text-[10px]">Phòng máy</div>
           </div>
           <div class="bg-[#12345A]/80 p-1.5 rounded border border-white/10">
-            <div class="font-bold text-sky-300 text-base">104</div>
+            <div class="font-bold text-sky-300 text-base tabular-nums">104</div>
             <div class="text-slate-300 text-[10px]">Máy tính</div>
           </div>
         </div>
@@ -684,6 +811,18 @@ textarea {
 
         <!-- Thanh công cụ & Thông tin tài khoản -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Nút Tìm kiếm nhanh toàn cục (Ctrl + K) -->
+          <button id="btn-header-cmd-palette" onclick="window.openCommandPalette && window.openCommandPalette()" class="h-8 px-2 xl:px-2.5 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1976D2] border border-slate-200/90 hover:border-blue-300 rounded-lg flex items-center gap-1.5 transition shadow-2xs cursor-pointer" title="Tìm kiếm nhanh máy tính, phòng máy, lịch học & chức năng (Ctrl + K)">
+            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            <span class="hidden xl:inline text-[11px] font-medium text-slate-500">Tìm nhanh</span>
+            <kbd class="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[9.5px] font-mono font-bold text-slate-500 bg-white border border-slate-200 rounded">Ctrl K</kbd>
+          </button>
+
+          <!-- Nút Chuyển chế độ Sáng / Tối -->
+          <button id="btn-header-theme-toggle" onclick="window.toggleAppTheme && window.toggleAppTheme()" class="h-8 w-8 bg-slate-50 hover:bg-amber-50 text-slate-600 hover:text-amber-600 border border-slate-200/90 hover:border-amber-300 rounded-lg flex items-center justify-center transition shadow-2xs cursor-pointer" title="Chuyển chế độ giao diện Sáng / Tối">
+            <i id="header-theme-icon" class="fa-regular fa-moon text-xs"></i>
+          </button>
+
           <!-- Nút Thông báo Hệ thống (Dữ liệu cảnh báo thực tế) -->
           <div class="relative">
             <button id="btn-header-notifications" onclick="window.toggleHeaderNotifications && window.toggleHeaderNotifications()" class="relative h-8 w-8 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1976D2] border border-slate-200/90 hover:border-blue-300 rounded-lg flex items-center justify-center transition shadow-2xs cursor-pointer" title="Thông báo & Cảnh báo hệ thống">
@@ -947,35 +1086,32 @@ textarea {
 
           </div>
 
-          <!-- 2B. DẢI CHỈ SỐ CHI TIẾT TRẠNG THÁI 104 THIẾT BỊ (ĐỒNG BỘ NGUỒN THỰC TẾ) -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="kpi-stat-card bg-white px-4 py-3 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-bold text-slate-600 uppercase">Máy Hoạt Động Tốt</div>
-                <div class="text-xl font-black text-emerald-600 mt-0.5 tabular-nums"><span id="kpi-strip-good">0</span> <span class="text-xs font-semibold text-slate-500">máy</span></div>
-              </div>
-              <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-check"></i></span>
-            </div>
-            <div class="kpi-stat-card bg-white px-4 py-3 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-bold text-slate-600 uppercase">Máy Đang Sử Dụng</div>
-                <div class="text-xl font-black text-[#1976D2] mt-0.5 tabular-nums"><span id="kpi-strip-inuse">0</span> <span class="text-xs font-semibold text-slate-500">máy</span></div>
-              </div>
-              <span class="w-9 h-9 rounded-lg bg-blue-50 text-[#1976D2] flex items-center justify-center text-sm"><i class="fa-solid fa-display"></i></span>
-            </div>
-            <div class="kpi-stat-card bg-white px-4 py-3 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-bold text-slate-600 uppercase">Máy Cần Kiểm Tra</div>
-                <div class="text-xl font-black text-amber-600 mt-0.5 tabular-nums"><span id="kpi-strip-warning">0</span> <span class="text-xs font-semibold text-slate-500">máy</span></div>
-              </div>
-              <span class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-magnifying-glass"></i></span>
-            </div>
-            <div class="kpi-stat-card bg-white px-4 py-3 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-bold text-slate-600 uppercase">Máy Đang Hỏng</div>
-                <div class="text-xl font-black text-rose-600 mt-0.5 tabular-nums"><span id="kpi-strip-broken">0</span> <span class="text-xs font-semibold text-slate-500">máy</span></div>
-              </div>
-              <span class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-circle-exclamation"></i></span>
+          <!-- 2B. THANH TỔNG HỢP TRẠNG THÁI 104 THIẾT BỊ (TINH GỌN 1 HÀNG • ACADEMIC ENTERPRISE) -->
+          <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="text-[11px] font-extrabold text-[#12345A] uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group text-[#1976D2]"></i>Phân bổ trạng thái 104 máy:
+            </span>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Hoạt động tốt:</span>
+                <strong id="kpi-strip-good" class="font-mono font-extrabold text-emerald-700 tabular-nums">0</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200/80 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-[#1976D2]"></span>
+                <span>Đang sử dụng:</span>
+                <strong id="kpi-strip-inuse" class="font-mono font-extrabold text-[#1976D2] tabular-nums">0</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 border border-orange-200/80 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                <span>Cần kiểm tra:</span>
+                <strong id="kpi-strip-warning" class="font-mono font-extrabold text-[#F97316] tabular-nums">0</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200/80 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span>Đang hỏng:</span>
+                <strong id="kpi-strip-broken" class="font-mono font-extrabold text-rose-700 tabular-nums">0</strong>
+              </span>
             </div>
           </div>
 
@@ -2498,6 +2634,24 @@ textarea {
         </footer>
 
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL TÌM KIẾM NHANH TOÀN CỤC (CTRL + K COMMAND PALETTE) -->
+  <div id="global-command-palette" class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-4" onclick="if (event.target === this) window.closeCommandPalette && window.closeCommandPalette();">
+    <div class="cmd-dialog w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200">
+        <i class="fa-solid fa-magnifying-glass text-[#1976D2] text-sm"></i>
+        <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Tìm nhanh máy tính (VD: PM3-08), phòng máy (PM1..PM4), giảng viên, môn học..." class="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none">
+        <kbd class="px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200 rounded shrink-0">ESC</kbd>
+      </div>
+      <div id="cmd-palette-results" class="max-h-80 overflow-y-auto p-2 space-y-1 text-xs">
+        <!-- Render động kết quả tìm kiếm -->
+      </div>
+      <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[10.5px] text-slate-500">
+        <span><i class="fa-solid fa-keyboard mr-1 text-[#1976D2]"></i>Dùng <strong>↑ ↓</strong> chọn, <strong>Enter</strong> mở nhanh</span>
+        <span class="font-semibold text-[#12345A]">TNUS Academic Enterprise</span>
+      </div>
     </div>
   </div>
 
@@ -24979,14 +25133,238 @@ window.openSystemConfigModal = function() {
 };
 
 // ============================================================================
+// PHƯƠNG ÁN 1: ACADEMIC ENTERPRISE — SIDEBAR THU GỌN, DARK MODE & CTRL+K
+// ============================================================================
+
+window.toggleSidebarCollapse = function(forceState) {
+  const sidebar = document.getElementById('app-sidebar');
+  if (!sidebar) return;
+  const shouldCollapse = typeof forceState === 'boolean'
+    ? forceState
+    : !sidebar.classList.contains('sidebar-collapsed');
+  sidebar.classList.toggle('sidebar-collapsed', shouldCollapse);
+  try {
+    localStorage.setItem('tnus_sidebar_collapsed', shouldCollapse ? '1' : '0');
+  } catch (e) {}
+};
+
+window.toggleAppTheme = function(forceMode) {
+  const htmlEl = document.documentElement;
+  const iconEl = document.getElementById('header-theme-icon');
+  const isDark = forceMode ? (forceMode === 'dark') : !htmlEl.classList.contains('dark');
+  htmlEl.classList.toggle('dark', isDark);
+  if (iconEl) {
+    iconEl.className = isDark ? 'fa-regular fa-sun text-xs text-amber-400' : 'fa-regular fa-moon text-xs';
+  }
+  try {
+    localStorage.setItem('tnus_theme', isDark ? 'dark' : 'light');
+  } catch (e) {}
+};
+
+// Command Palette (Tìm kiếm nhanh toàn cục Ctrl + K)
+window._cmdPaletteItems = [];
+window._cmdPaletteActiveIdx = 0;
+
+window.openCommandPalette = function() {
+  const modal = document.getElementById('global-command-palette');
+  const input = document.getElementById('cmd-palette-input');
+  if (!modal || !input) return;
+  modal.classList.remove('hidden');
+  input.value = '';
+  window._cmdPaletteActiveIdx = 0;
+  window.renderCommandPaletteResults('');
+  setTimeout(() => input.focus(), 20);
+};
+
+window.closeCommandPalette = function() {
+  const modal = document.getElementById('global-command-palette');
+  if (modal) modal.classList.add('hidden');
+};
+
+window.executeCommandPaletteItem = function(idx) {
+  const item = window._cmdPaletteItems[idx];
+  if (!item) return;
+  window.closeCommandPalette();
+  if (typeof item.action === 'function') item.action();
+};
+
+window.renderCommandPaletteResults = function(rawQuery) {
+  const container = document.getElementById('cmd-palette-results');
+  if (!container) return;
+  const q = String(rawQuery || '').trim().toLowerCase();
+  const items = [];
+
+  // 1. Điều hướng nhanh
+  const navActions = [
+    { group: 'Điều hướng', title: 'Dashboard Tổng quan', sub: 'Chỉ số KPI, 4 phòng máy & biểu đồ', icon: 'fa-chart-pie text-sky-600', action: () => window.switchTab && window.switchTab('dashboard') },
+    { group: 'Điều hướng', title: 'Sơ đồ Mô phỏng 2D', sub: 'Tương tác trực quan 104 máy PM1–PM4', icon: 'fa-vr-cardboard text-emerald-600', action: () => window.switchTab && window.switchTab('simulation') },
+    { group: 'Điều hướng', title: 'Quản lý Thiết bị (104 máy)', sub: 'Danh sách cấu hình, IP & trạng thái', icon: 'fa-computer text-amber-600', action: () => window.switchTab && window.switchTab('computers') },
+    { group: 'Điều hướng', title: 'Lịch thực hành & Lịch thi', sub: 'Lịch giảng dạy & 276 ca thi HK1 2026–2027', icon: 'fa-calendar-days text-indigo-600', action: () => window.switchTab && window.switchTab('schedule') },
+    { group: 'Điều hướng', title: 'Bảo trì & Sự cố', sub: 'Theo dõi phiếu báo hỏng & sửa chữa', icon: 'fa-wrench text-rose-600', action: () => window.switchTab && window.switchTab('maintenance') },
+    { group: 'Điều hướng', title: 'Báo cáo – Thống kê', sub: 'Tổng hợp báo cáo & xuất Excel', icon: 'fa-chart-column text-teal-600', action: () => window.switchTab && window.switchTab('reports') }
+  ];
+
+  // 2. Phòng máy (PM1 - PM4)
+  (window.appState.labs || []).forEach(lab => {
+    const hay = `${lab.id} ${lab.name} ${lab.roomCode} ${lab.description}`.toLowerCase();
+    if (!q || hay.includes(q)) {
+      items.push({
+        group: 'Phòng thực hành',
+        title: `${lab.name} (${lab.totalComputers} máy)`,
+        sub: lab.hardwareSummary || lab.description,
+        icon: 'fa-building text-[#1976D2]',
+        action: () => window.navigateToLab && window.navigateToLab(lab.id)
+      });
+    }
+  });
+
+  // 3. Máy tính (104 máy)
+  if (q.length >= 1) {
+    const matchedComps = (window.appState.computers || []).filter(c => {
+      const hay = `${c.id} ${c.name} ${c.labId} ${c.ipAddress || ''} ${c.status || ''}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 8);
+    matchedComps.forEach(c => {
+      items.push({
+        group: 'Máy tính',
+        title: `${c.id} • ${c.name}`,
+        sub: `${c.labId} • IP: ${c.ipAddress || '--'} • Trạng thái: ${c.status}`,
+        icon: 'fa-desktop text-emerald-600',
+        action: () => {
+          if (typeof window.locateComputerOn2D === 'function') {
+            window.locateComputerOn2D(c.id);
+          } else if (typeof window.navigateToLab === 'function') {
+            window.navigateToLab(c.labId);
+          }
+        }
+      });
+    });
+
+    // 4. Lịch thực hành & Lịch thi
+    const matchedSch = (window.appState.schedules || []).filter(s => {
+      const hay = `${s.subject || ''} ${s.lecturer || ''} ${s.labId || ''} ${s.date || ''} ${s.className || ''}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 6);
+    matchedSch.forEach(s => {
+      items.push({
+        group: s.type === 'Thi kết thúc học phần' ? 'Lịch thi' : 'Lịch thực hành',
+        title: `${s.subject || 'Ca học'} (${s.labId})`,
+        sub: `${s.date} • ${s.shift || ''} • GV: ${s.lecturer || '--'}`,
+        icon: 'fa-calendar-check text-indigo-600',
+        action: () => window.switchTab && window.switchTab('schedule')
+      });
+    });
+  }
+
+  navActions.forEach(a => {
+    if (!q || `${a.title} ${a.sub}`.toLowerCase().includes(q)) items.push(a);
+  });
+
+  window._cmdPaletteItems = items.slice(0, 14);
+  if (window._cmdPaletteActiveIdx >= window._cmdPaletteItems.length) {
+    window._cmdPaletteActiveIdx = 0;
+  }
+
+  if (window._cmdPaletteItems.length === 0) {
+    container.innerHTML = `
+      <div class="py-8 text-center text-slate-400">
+        <i class="fa-regular fa-face-meh text-2xl mb-2 block"></i>
+        Không tìm thấy kết quả phù hợp cho "<strong class="text-slate-600">${q}</strong>"
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = window._cmdPaletteItems.map((it, idx) => `
+    <button type="button" onclick="window.executeCommandPaletteItem(${idx})"
+      class="w-full text-left px-3 py-2 rounded-xl border border-transparent hover:bg-blue-50 hover:border-blue-200 flex items-center justify-between gap-3 transition cursor-pointer ${idx === window._cmdPaletteActiveIdx ? 'cmd-item-active' : ''}">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid ${it.icon} text-xs"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-800 truncate">${it.title}</div>
+          <div class="text-[11px] text-slate-500 truncate">${it.sub || ''}</div>
+        </div>
+      </div>
+      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0">${it.group}</span>
+    </button>
+  `).join('');
+};
+
+function initAcademicEnterpriseUX() {
+  // Khôi phục trạng thái thu gọn Sidebar
+  try {
+    if (localStorage.getItem('tnus_sidebar_collapsed') === '1') {
+      window.toggleSidebarCollapse(true);
+    }
+    if (localStorage.getItem('tnus_theme') === 'dark') {
+      window.toggleAppTheme('dark');
+    }
+  } catch (e) {}
+
+  // Gắn sự kiện ô tìm kiếm Command Palette
+  const cmdInput = document.getElementById('cmd-palette-input');
+  if (cmdInput && !cmdInput.dataset.bound) {
+    cmdInput.dataset.bound = '1';
+    cmdInput.addEventListener('input', e => {
+      window._cmdPaletteActiveIdx = 0;
+      window.renderCommandPaletteResults(e.target.value);
+    });
+    cmdInput.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (window._cmdPaletteItems.length > 0) {
+          window._cmdPaletteActiveIdx = (window._cmdPaletteActiveIdx + 1) % window._cmdPaletteItems.length;
+          window.renderCommandPaletteResults(cmdInput.value);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (window._cmdPaletteItems.length > 0) {
+          window._cmdPaletteActiveIdx = (window._cmdPaletteActiveIdx - 1 + window._cmdPaletteItems.length) % window._cmdPaletteItems.length;
+          window.renderCommandPaletteResults(cmdInput.value);
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        window.executeCommandPaletteItem(window._cmdPaletteActiveIdx);
+      } else if (e.key === 'Escape') {
+        window.closeCommandPalette();
+      }
+    });
+  }
+
+  // Phím tắt toàn cục Ctrl + K / Cmd + K và Esc
+  if (!window._tnusCmdKeyBound) {
+    window._tnusCmdKeyBound = true;
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const modal = document.getElementById('global-command-palette');
+        if (modal && !modal.classList.contains('hidden')) {
+          window.closeCommandPalette();
+        } else {
+          window.openCommandPalette();
+        }
+      } else if (e.key === 'Escape') {
+        window.closeCommandPalette();
+      }
+    });
+  }
+}
+
+// ============================================================================
 // KHỞI CHẠY ỨNG DỤNG TOÀN DIỆN KHOA TOÁN - TIN • TNUS
 // Đảm bảo chạy an toàn sau khi mọi module, hàm phân quyền và dữ liệu đã nạp 100%
 // ============================================================================
 if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initApplication);
-  } else {
+  const bootAll = () => {
     initApplication();
+    initAcademicEnterpriseUX();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAll);
+  } else {
+    bootAll();
   }
 }
 

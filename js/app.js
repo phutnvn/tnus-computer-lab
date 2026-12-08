@@ -8869,13 +8869,237 @@ window.openSystemConfigModal = function() {
 };
 
 // ============================================================================
+// PHƯƠNG ÁN 1: ACADEMIC ENTERPRISE — SIDEBAR THU GỌN, DARK MODE & CTRL+K
+// ============================================================================
+
+window.toggleSidebarCollapse = function(forceState) {
+  const sidebar = document.getElementById('app-sidebar');
+  if (!sidebar) return;
+  const shouldCollapse = typeof forceState === 'boolean'
+    ? forceState
+    : !sidebar.classList.contains('sidebar-collapsed');
+  sidebar.classList.toggle('sidebar-collapsed', shouldCollapse);
+  try {
+    localStorage.setItem('tnus_sidebar_collapsed', shouldCollapse ? '1' : '0');
+  } catch (e) {}
+};
+
+window.toggleAppTheme = function(forceMode) {
+  const htmlEl = document.documentElement;
+  const iconEl = document.getElementById('header-theme-icon');
+  const isDark = forceMode ? (forceMode === 'dark') : !htmlEl.classList.contains('dark');
+  htmlEl.classList.toggle('dark', isDark);
+  if (iconEl) {
+    iconEl.className = isDark ? 'fa-regular fa-sun text-xs text-amber-400' : 'fa-regular fa-moon text-xs';
+  }
+  try {
+    localStorage.setItem('tnus_theme', isDark ? 'dark' : 'light');
+  } catch (e) {}
+};
+
+// Command Palette (Tìm kiếm nhanh toàn cục Ctrl + K)
+window._cmdPaletteItems = [];
+window._cmdPaletteActiveIdx = 0;
+
+window.openCommandPalette = function() {
+  const modal = document.getElementById('global-command-palette');
+  const input = document.getElementById('cmd-palette-input');
+  if (!modal || !input) return;
+  modal.classList.remove('hidden');
+  input.value = '';
+  window._cmdPaletteActiveIdx = 0;
+  window.renderCommandPaletteResults('');
+  setTimeout(() => input.focus(), 20);
+};
+
+window.closeCommandPalette = function() {
+  const modal = document.getElementById('global-command-palette');
+  if (modal) modal.classList.add('hidden');
+};
+
+window.executeCommandPaletteItem = function(idx) {
+  const item = window._cmdPaletteItems[idx];
+  if (!item) return;
+  window.closeCommandPalette();
+  if (typeof item.action === 'function') item.action();
+};
+
+window.renderCommandPaletteResults = function(rawQuery) {
+  const container = document.getElementById('cmd-palette-results');
+  if (!container) return;
+  const q = String(rawQuery || '').trim().toLowerCase();
+  const items = [];
+
+  // 1. Điều hướng nhanh
+  const navActions = [
+    { group: 'Điều hướng', title: 'Dashboard Tổng quan', sub: 'Chỉ số KPI, 4 phòng máy & biểu đồ', icon: 'fa-chart-pie text-sky-600', action: () => window.switchTab && window.switchTab('dashboard') },
+    { group: 'Điều hướng', title: 'Sơ đồ Mô phỏng 2D', sub: 'Tương tác trực quan 104 máy PM1–PM4', icon: 'fa-vr-cardboard text-emerald-600', action: () => window.switchTab && window.switchTab('simulation') },
+    { group: 'Điều hướng', title: 'Quản lý Thiết bị (104 máy)', sub: 'Danh sách cấu hình, IP & trạng thái', icon: 'fa-computer text-amber-600', action: () => window.switchTab && window.switchTab('computers') },
+    { group: 'Điều hướng', title: 'Lịch thực hành & Lịch thi', sub: 'Lịch giảng dạy & 276 ca thi HK1 2026–2027', icon: 'fa-calendar-days text-indigo-600', action: () => window.switchTab && window.switchTab('schedule') },
+    { group: 'Điều hướng', title: 'Bảo trì & Sự cố', sub: 'Theo dõi phiếu báo hỏng & sửa chữa', icon: 'fa-wrench text-rose-600', action: () => window.switchTab && window.switchTab('maintenance') },
+    { group: 'Điều hướng', title: 'Báo cáo – Thống kê', sub: 'Tổng hợp báo cáo & xuất Excel', icon: 'fa-chart-column text-teal-600', action: () => window.switchTab && window.switchTab('reports') }
+  ];
+
+  // 2. Phòng máy (PM1 - PM4)
+  (window.appState.labs || []).forEach(lab => {
+    const hay = `${lab.id} ${lab.name} ${lab.roomCode} ${lab.description}`.toLowerCase();
+    if (!q || hay.includes(q)) {
+      items.push({
+        group: 'Phòng thực hành',
+        title: `${lab.name} (${lab.totalComputers} máy)`,
+        sub: lab.hardwareSummary || lab.description,
+        icon: 'fa-building text-[#1976D2]',
+        action: () => window.navigateToLab && window.navigateToLab(lab.id)
+      });
+    }
+  });
+
+  // 3. Máy tính (104 máy)
+  if (q.length >= 1) {
+    const matchedComps = (window.appState.computers || []).filter(c => {
+      const hay = `${c.id} ${c.name} ${c.labId} ${c.ipAddress || ''} ${c.status || ''}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 8);
+    matchedComps.forEach(c => {
+      items.push({
+        group: 'Máy tính',
+        title: `${c.id} • ${c.name}`,
+        sub: `${c.labId} • IP: ${c.ipAddress || '--'} • Trạng thái: ${c.status}`,
+        icon: 'fa-desktop text-emerald-600',
+        action: () => {
+          if (typeof window.locateComputerOn2D === 'function') {
+            window.locateComputerOn2D(c.id);
+          } else if (typeof window.navigateToLab === 'function') {
+            window.navigateToLab(c.labId);
+          }
+        }
+      });
+    });
+
+    // 4. Lịch thực hành & Lịch thi
+    const matchedSch = (window.appState.schedules || []).filter(s => {
+      const hay = `${s.subject || ''} ${s.lecturer || ''} ${s.labId || ''} ${s.date || ''} ${s.className || ''}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 6);
+    matchedSch.forEach(s => {
+      items.push({
+        group: s.type === 'Thi kết thúc học phần' ? 'Lịch thi' : 'Lịch thực hành',
+        title: `${s.subject || 'Ca học'} (${s.labId})`,
+        sub: `${s.date} • ${s.shift || ''} • GV: ${s.lecturer || '--'}`,
+        icon: 'fa-calendar-check text-indigo-600',
+        action: () => window.switchTab && window.switchTab('schedule')
+      });
+    });
+  }
+
+  navActions.forEach(a => {
+    if (!q || `${a.title} ${a.sub}`.toLowerCase().includes(q)) items.push(a);
+  });
+
+  window._cmdPaletteItems = items.slice(0, 14);
+  if (window._cmdPaletteActiveIdx >= window._cmdPaletteItems.length) {
+    window._cmdPaletteActiveIdx = 0;
+  }
+
+  if (window._cmdPaletteItems.length === 0) {
+    container.innerHTML = `
+      <div class="py-8 text-center text-slate-400">
+        <i class="fa-regular fa-face-meh text-2xl mb-2 block"></i>
+        Không tìm thấy kết quả phù hợp cho "<strong class="text-slate-600">${q}</strong>"
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = window._cmdPaletteItems.map((it, idx) => `
+    <button type="button" onclick="window.executeCommandPaletteItem(${idx})"
+      class="w-full text-left px-3 py-2 rounded-xl border border-transparent hover:bg-blue-50 hover:border-blue-200 flex items-center justify-between gap-3 transition cursor-pointer ${idx === window._cmdPaletteActiveIdx ? 'cmd-item-active' : ''}">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid ${it.icon} text-xs"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-800 truncate">${it.title}</div>
+          <div class="text-[11px] text-slate-500 truncate">${it.sub || ''}</div>
+        </div>
+      </div>
+      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0">${it.group}</span>
+    </button>
+  `).join('');
+};
+
+function initAcademicEnterpriseUX() {
+  // Khôi phục trạng thái thu gọn Sidebar
+  try {
+    if (localStorage.getItem('tnus_sidebar_collapsed') === '1') {
+      window.toggleSidebarCollapse(true);
+    }
+    if (localStorage.getItem('tnus_theme') === 'dark') {
+      window.toggleAppTheme('dark');
+    }
+  } catch (e) {}
+
+  // Gắn sự kiện ô tìm kiếm Command Palette
+  const cmdInput = document.getElementById('cmd-palette-input');
+  if (cmdInput && !cmdInput.dataset.bound) {
+    cmdInput.dataset.bound = '1';
+    cmdInput.addEventListener('input', e => {
+      window._cmdPaletteActiveIdx = 0;
+      window.renderCommandPaletteResults(e.target.value);
+    });
+    cmdInput.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (window._cmdPaletteItems.length > 0) {
+          window._cmdPaletteActiveIdx = (window._cmdPaletteActiveIdx + 1) % window._cmdPaletteItems.length;
+          window.renderCommandPaletteResults(cmdInput.value);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (window._cmdPaletteItems.length > 0) {
+          window._cmdPaletteActiveIdx = (window._cmdPaletteActiveIdx - 1 + window._cmdPaletteItems.length) % window._cmdPaletteItems.length;
+          window.renderCommandPaletteResults(cmdInput.value);
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        window.executeCommandPaletteItem(window._cmdPaletteActiveIdx);
+      } else if (e.key === 'Escape') {
+        window.closeCommandPalette();
+      }
+    });
+  }
+
+  // Phím tắt toàn cục Ctrl + K / Cmd + K và Esc
+  if (!window._tnusCmdKeyBound) {
+    window._tnusCmdKeyBound = true;
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const modal = document.getElementById('global-command-palette');
+        if (modal && !modal.classList.contains('hidden')) {
+          window.closeCommandPalette();
+        } else {
+          window.openCommandPalette();
+        }
+      } else if (e.key === 'Escape') {
+        window.closeCommandPalette();
+      }
+    });
+  }
+}
+
+// ============================================================================
 // KHỞI CHẠY ỨNG DỤNG TOÀN DIỆN KHOA TOÁN - TIN • TNUS
 // Đảm bảo chạy an toàn sau khi mọi module, hàm phân quyền và dữ liệu đã nạp 100%
 // ============================================================================
 if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initApplication);
-  } else {
+  const bootAll = () => {
     initApplication();
+    initAcademicEnterpriseUX();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAll);
+  } else {
+    bootAll();
   }
 }
