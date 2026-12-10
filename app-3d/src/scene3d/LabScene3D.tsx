@@ -17,7 +17,7 @@ interface LabScene3DProps {
   darkMode: boolean;
 }
 
-const DEFAULT_ZOOM = 44;
+const DEFAULT_ZOOM = 38;
 
 export const LabScene3D: React.FC<LabScene3DProps> = ({
   room,
@@ -102,9 +102,9 @@ export const LabScene3D: React.FC<LabScene3DProps> = ({
         </button>
       </div>
 
-      {/* Chú giải 6 trạng thái góc dưới */}
-      <div className="absolute bottom-3 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700 shadow-sm text-[11px]">
+      {/* Chú giải 6 trạng thái góc dưới trái (không đè thanh Trợ lý điều phối bên phải) */}
+      <div className="absolute bottom-3 left-3.5 z-10 pointer-events-none">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2 bg-white/92 dark:bg-slate-900/92 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700 shadow-sm text-[11px]">
           {legendStatuses.map((st) => (
             <span key={st} className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
               <span
@@ -116,9 +116,6 @@ export const LabScene3D: React.FC<LabScene3DProps> = ({
               <span>{STATUS_META[st].label}</span>
             </span>
           ))}
-        </div>
-        <div className="pointer-events-auto hidden sm:block bg-white/85 dark:bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
-          Nhấn vào máy tính để mở bảng chi tiết • Kéo chuột để xoay góc nhìn
         </div>
       </div>
 

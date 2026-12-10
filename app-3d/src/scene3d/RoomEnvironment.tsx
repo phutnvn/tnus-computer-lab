@@ -125,26 +125,26 @@ export const RoomEnvironment: React.FC<RoomEnvironmentProps> = ({ room, darkMode
         ))}
       </group>
 
-      {/* Tường kính bên phải + Rèm cửa sổ cam/nâu + 2 điều hòa */}
+      {/* Tường kính thấp bên phải + Rèm cửa sổ trong suốt nhẹ để không che khuất dãy máy */}
       <group position={[6.45, 0, 0.2]}>
-        <mesh position={[0, 0.5, 0]} receiveShadow>
-          <boxGeometry args={[0.14, 1.0, 12.8]} />
+        <mesh position={[0, 0.35, 0]} receiveShadow>
+          <boxGeometry args={[0.14, 0.7, 12.8]} />
           <meshStandardMaterial color={wallColor} roughness={0.85} />
         </mesh>
-        <mesh position={[0, 1.85, 0]}>
-          <boxGeometry args={[0.08, 1.7, 12.6]} />
-          <meshPhysicalMaterial color="#fef3c7" transparent opacity={0.25} roughness={0.1} />
+        <mesh position={[0, 1.05, 0]}>
+          <boxGeometry args={[0.06, 0.7, 12.6]} />
+          <meshPhysicalMaterial color="#fef3c7" transparent opacity={0.18} roughness={0.1} />
         </mesh>
-        {/* 2 mảng rèm cửa sổ */}
+        {/* 2 mảng rèm cửa sổ tinh tế dạng dải màu trong suốt */}
         {[-2.8, 2.8].map((zPos, i) => (
-          <group key={`curtain-${i}`} position={[-0.08, 1.55, zPos]}>
+          <group key={`curtain-${i}`} position={[-0.06, 0.9, zPos]}>
             <mesh>
-              <boxGeometry args={[0.06, 2.1, 4.4]} />
-              <meshStandardMaterial color={room.curtainColor} roughness={0.85} opacity={0.82} transparent />
+              <boxGeometry args={[0.04, 0.85, 4.2]} />
+              <meshStandardMaterial color={room.curtainColor} roughness={0.85} opacity={0.38} transparent />
             </mesh>
-            {/* Điều hòa treo trên cao */}
-            <mesh position={[-0.12, 1.15, 0]} castShadow>
-              <boxGeometry args={[0.26, 0.26, 1.15]} />
+            {/* Điều hòa gắn gọn trên dải tường phải */}
+            <mesh position={[-0.1, 0.58, 0]} castShadow>
+              <boxGeometry args={[0.2, 0.2, 0.95]} />
               <meshStandardMaterial color="#f1f5f9" roughness={0.35} />
             </mesh>
           </group>
