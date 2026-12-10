@@ -7,6 +7,7 @@ temp_*
 
 # Runtime & Build artifacts
 dist/temp/
+app-3d/dist/
 node_modules/
 
 # OS metadata

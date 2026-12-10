@@ -1,0 +1,91 @@
+import { Incident, MaintenanceTask } from './types';
+
+/**
+ * DỮ LIỆU MẪU (SEED) — ĐƯỢC GẮN NHÃN RÕ "Dữ liệu giả lập" (dataSource: 'simulated')
+ * Tách biệt hoàn toàn khỏi dữ liệu thật ở realData.ts để người dùng dễ phân biệt và xóa bất cứ lúc nào.
+ */
+export const SEED_SIMULATED_INCIDENTS: Incident[] = [
+  {
+    id: 'INC-SIM-001',
+    computerId: 'PM1-PC008',
+    roomId: 'PM1',
+    category: 'network',
+    title: '[Dữ liệu giả lập] Mất kết nối mạng LAN',
+    description: 'Cổng RJ45 không nhận tín hiệu Switch trong giờ thực hành (dữ liệu mẫu mô phỏng).',
+    severity: 'high',
+    kanbanStage: 'in_progress',
+    workflowStep: 'fixing',
+    createdAt: '2026-12-10 08:15',
+    assignee: 'ThS. Trịnh Minh Phú',
+    dataSource: 'simulated',
+  },
+  {
+    id: 'INC-SIM-002',
+    computerId: 'PM2-PC014',
+    roomId: 'PM2',
+    category: 'software',
+    title: '[Dữ liệu giả lập] Lỗi khởi động IDE Visual Studio',
+    description: 'Thiếu thư viện runtime .NET khi sinh viên mở bài tập (dữ liệu mẫu mô phỏng).',
+    severity: 'medium',
+    kanbanStage: 'new',
+    workflowStep: 'received',
+    createdAt: '2026-12-10 09:05',
+    assignee: 'Chưa phân công',
+    dataSource: 'simulated',
+  },
+  {
+    id: 'INC-SIM-003',
+    computerId: 'PM3-PC011',
+    roomId: 'PM3',
+    category: 'hardware',
+    title: '[Dữ liệu giả lập] Chuột quang chập chờn',
+    description: 'Nút chuột trái không ổn định, đề xuất thay chuột dự phòng (dữ liệu mẫu mô phỏng).',
+    severity: 'low',
+    kanbanStage: 'waiting_parts',
+    workflowStep: 'diagnosed',
+    createdAt: '2026-12-09 14:20',
+    assignee: 'Tổ Kỹ thuật PM',
+    dataSource: 'simulated',
+  },
+  {
+    id: 'INC-SIM-004',
+    computerId: 'PM4-PC005',
+    roomId: 'PM4',
+    category: 'hang',
+    title: '[Dữ liệu giả lập] Treo máy khi chạy máy ảo',
+    description: 'Đã khởi động lại và giải phóng dung lượng ổ đĩa tạm (dữ liệu mẫu mô phỏng).',
+    severity: 'medium',
+    kanbanStage: 'done',
+    workflowStep: 'closed',
+    createdAt: '2026-12-09 10:00',
+    resolvedAt: '2026-12-09 10:35',
+    resolutionMinutes: 35,
+    assignee: 'ThS. Trịnh Minh Phú',
+    dataSource: 'simulated',
+  },
+];
+
+export const SEED_SIMULATED_MAINTENANCE: MaintenanceTask[] = [
+  {
+    id: 'MNT-SIM-001',
+    computerId: 'PM1-PC015',
+    roomId: 'PM1',
+    title: '[Dữ liệu giả lập] Vệ sinh bụi & tra keo tản nhiệt định kỳ',
+    status: 'pending',
+    scheduledDate: '2026-12-12',
+    assignee: 'ThS. Trịnh Minh Phú',
+    notes: 'Bảo trì định kỳ trước đợt thi cuối kỳ',
+    dataSource: 'simulated',
+  },
+  {
+    id: 'MNT-SIM-002',
+    computerId: 'PM3-PC011',
+    roomId: 'PM3',
+    title: '[Dữ liệu giả lập] Thay thế chuột quang USB',
+    status: 'in_progress',
+    scheduledDate: '2026-12-10',
+    assignee: 'Tổ Kỹ thuật PM',
+    notes: 'Chờ xuất kho linh kiện dự phòng',
+    dataSource: 'simulated',
+  },
+];
