@@ -31,6 +31,7 @@ export const LabWorkspaceView: React.FC = () => {
   const selectComputer = useLabStore((s) => s.selectComputer);
   const simConfig = useLabStore((s) => s.simConfig);
   const setSimConfig = useLabStore((s) => s.setSimConfig);
+  const advanceSimulationTick = useLabStore((s) => s.advanceSimulationTick);
   const applyDemoStatuses = useLabStore((s) => s.applyDemoStatuses);
   const darkMode = useLabStore((s) => s.darkMode);
 
@@ -146,9 +147,9 @@ export const LabWorkspaceView: React.FC = () => {
             ))}
           </div>
 
-          {/* Chọn ngày – giờ mô phỏng */}
-          <div className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1">
-            <Clock className="w-3.5 h-3.5 text-brand-600" />
+          {/* Chọn ngày – giờ mô phỏng + thanh trượt giờ nhanh */}
+          <div className="inline-flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1">
+            <Clock className="w-3.5 h-3.5 text-brand-600 shrink-0" />
             <input
               type="date"
               value={simConfig.simDate}
@@ -158,17 +159,52 @@ export const LabWorkspaceView: React.FC = () => {
             <span className="font-mono font-extrabold text-brand-700 dark:text-sky-300 tabular-nums">
               {formatMinutesToHHMM(simConfig.simMinutes)}
             </span>
+            <input
+              type="range"
+              min={7 * 60}
+              max={17 * 60 + 45}
+              step={15}
+              value={simConfig.simMinutes}
+              onChange={(e) => {
+                setSimConfig({ simMinutes: Number(e.target.value) - 1 });
+                advanceSimulationTick();
+              }}
+              className="w-20 sm:w-28 accent-brand-600 hidden md:block"
+              title="Kéo thanh trượt để nhảy nhanh khung giờ mô phỏng (07:00 – 17:45)"
+            />
           </div>
         </div>
 
-        <button
-          onClick={applyDemoStatuses}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-brand-700 dark:text-sky-300 border border-blue-200 dark:border-slate-700 font-semibold transition"
-          title="Áp dụng trạng thái mẫu để quan sát màu sắc 3D ngay lập tức"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span>Mô phỏng nhanh (Giả lập)</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Chọn nhanh máy trong phòng để định vị trên 3D & mở Drawer */}
+          <select
+            value={selectedComputerId || ''}
+            onChange={(e) => {
+              if (e.target.value) {
+                selectComputer(e.target.value);
+                setActiveWorkspaceTab('scene3d');
+              }
+            }}
+            className="rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200"
+            title="Chọn nhanh máy trong phòng để mở chi tiết & kiểm kê"
+          >
+            <option value="">Định vị máy ({activeRoomId})...</option>
+            {roomComputers.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.id} (Hàng {c.row})
+              </option>
+            ))}
+          </select>
+
+          <button
+            onClick={applyDemoStatuses}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-brand-700 dark:text-sky-300 border border-blue-200 dark:border-slate-700 font-semibold transition"
+            title="Áp dụng trạng thái mẫu để quan sát màu sắc 3D ngay lập tức"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span>Mô phỏng nhanh (Giả lập)</span>
+          </button>
+        </div>
       </div>
 
       {/* Khu vực nội dung chính của Workspace */}

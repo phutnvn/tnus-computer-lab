@@ -30,9 +30,20 @@ const STAGE_STYLE: Record<KanbanStage, string> = {
 const KanbanCard: React.FC<{ incident: Incident }> = ({ incident }) => {
   const moveIncidentKanban = useLabStore((s) => s.moveIncidentKanban);
   const deleteIncident = useLabStore((s) => s.deleteIncident);
+  const setActiveNav = useLabStore((s) => s.setActiveNav);
+  const setActiveRoomId = useLabStore((s) => s.setActiveRoomId);
+  const setActiveWorkspaceTab = useLabStore((s) => s.setActiveWorkspaceTab);
+  const selectComputer = useLabStore((s) => s.selectComputer);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: incident.id,
   });
+
+  const handleLocateIn3D = () => {
+    setActiveNav('rooms');
+    setActiveRoomId(incident.roomId);
+    setActiveWorkspaceTab('scene3d');
+    selectComputer(incident.computerId);
+  };
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -58,9 +69,14 @@ const KanbanCard: React.FC<{ incident: Incident }> = ({ incident }) => {
           >
             <GripVertical className="w-3.5 h-3.5" />
           </button>
-          <span className="font-mono font-bold text-[11px] text-brand-700 dark:text-sky-300">
+          <button
+            type="button"
+            onClick={handleLocateIn3D}
+            className="font-mono font-bold text-[11px] text-brand-700 dark:text-sky-300 hover:underline"
+            title="Nhấn để định vị máy này trên cảnh 3D"
+          >
             {incident.computerId}
-          </span>
+          </button>
         </div>
         <button
           onClick={() => deleteIncident(incident.id)}

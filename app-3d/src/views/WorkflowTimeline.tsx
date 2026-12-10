@@ -14,6 +14,15 @@ interface WorkflowTimelineProps {
  */
 export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({ incidents }) => {
   const advanceIncidentWorkflow = useLabStore((s) => s.advanceIncidentWorkflow);
+  const setActiveRoomId = useLabStore((s) => s.setActiveRoomId);
+  const setActiveWorkspaceTab = useLabStore((s) => s.setActiveWorkspaceTab);
+  const selectComputer = useLabStore((s) => s.selectComputer);
+
+  const handleLocateIn3D = (inc: Incident) => {
+    setActiveRoomId(inc.roomId);
+    setActiveWorkspaceTab('scene3d');
+    selectComputer(inc.computerId);
+  };
 
   if (incidents.length === 0) {
     return (
@@ -38,10 +47,15 @@ export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({ incidents })
           >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2.5">
-                <span className="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-brand-700 dark:text-sky-300 font-mono font-bold text-xs border border-blue-200 dark:border-blue-800 inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleLocateIn3D(inc)}
+                  className="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-brand-700 dark:text-sky-300 hover:bg-brand-600 hover:text-white font-mono font-bold text-xs border border-blue-200 dark:border-blue-800 inline-flex items-center gap-1 transition"
+                  title="Định vị máy này trong Phòng máy 3D"
+                >
                   <Cpu className="w-3 h-3" />
                   {inc.computerId}
-                </span>
+                </button>
                 <span className="font-bold text-xs text-slate-900 dark:text-white">{inc.title}</span>
                 {inc.dataSource === 'simulated' && (
                   <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[10px] font-semibold">
