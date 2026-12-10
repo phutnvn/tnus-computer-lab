@@ -104,6 +104,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </button>
 
+        <a
+          href="../"
+          className="w-full flex items-center justify-center lg:justify-between px-2.5 lg:px-3 py-1.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950 border border-blue-200/70 dark:border-blue-800/70 text-[11px] font-bold text-brand-700 dark:text-sky-300 transition"
+          title="Chuyển sang phiên bản Quản trị 2D đầy đủ"
+        >
+          <span className="hidden lg:inline">← Bản Quản trị 2D</span>
+          <span className="lg:hidden">2D</span>
+        </a>
+
         <div className="hidden lg:block rounded-xl bg-amber-50/70 dark:bg-slate-800/70 border border-amber-200/70 dark:border-slate-700 p-2.5 text-[10.5px] leading-relaxed">
           <div className="font-bold text-slate-800 dark:text-slate-200">4 Phòng • 104 Máy</div>
           <div className="text-slate-500 dark:text-slate-400">ĐH Khoa học – ĐH Thái Nguyên</div>

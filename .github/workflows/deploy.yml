@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -24,13 +24,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: 'app-3d/package-lock.json'
+
+      - name: Build 3D Isometric App (React + Vite + Three.js)
+        working-directory: app-3d
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble GitHub Pages Site (_site)
+        run: |
+          mkdir -p _site/3d
+          cp index.html _site/
+          cp -r css js _site/
+          if [ -d assets ]; then cp -r assets _site/; fi
+          cp -r app-3d/dist/* _site/3d/
+          touch _site/.nojekyll
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         id: deployment
