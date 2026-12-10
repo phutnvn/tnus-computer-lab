@@ -490,14 +490,16 @@ textarea {
     padding-right: 0.5rem;
   }
   #app-sidebar.sidebar-collapsed .nav-tab-link,
-  #app-sidebar.sidebar-collapsed .nav-admin-sublink {
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink,
+  #app-sidebar.sidebar-collapsed .nav-external-link {
     justify-content: center;
     padding-left: 0 !important;
     padding-right: 0 !important;
     gap: 0 !important;
   }
   #app-sidebar.sidebar-collapsed .nav-tab-link > *,
-  #app-sidebar.sidebar-collapsed .nav-admin-sublink > * {
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink > *,
+  #app-sidebar.sidebar-collapsed .nav-external-link > * {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }

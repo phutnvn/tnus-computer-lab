@@ -547,14 +547,16 @@ textarea {
     padding-right: 0.5rem;
   }
   #app-sidebar.sidebar-collapsed .nav-tab-link,
-  #app-sidebar.sidebar-collapsed .nav-admin-sublink {
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink,
+  #app-sidebar.sidebar-collapsed .nav-external-link {
     justify-content: center;
     padding-left: 0 !important;
     padding-right: 0 !important;
     gap: 0 !important;
   }
   #app-sidebar.sidebar-collapsed .nav-tab-link > *,
-  #app-sidebar.sidebar-collapsed .nav-admin-sublink > * {
+  #app-sidebar.sidebar-collapsed .nav-admin-sublink > *,
+  #app-sidebar.sidebar-collapsed .nav-external-link > * {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
@@ -710,6 +712,14 @@ html.dark .cmd-item-active {
         <a href="#simulation" data-tab="simulation" title="Sơ đồ Mô phỏng 2D" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-vr-cardboard w-5 text-center text-emerald-400 text-sm shrink-0"></i>
           <span class="sidebar-label font-medium text-xs">Sơ đồ Mô phỏng 2D</span>
+        </a>
+
+        <a id="nav-link-lab-3d" href="./3d/" onclick="if (/script\.google|googleusercontent|file:/i.test(window.location.href)) { window.open('https://phutnvn.github.io/tnus-computer-lab/3d/', '_blank'); return false; }" title="Mở Mô phỏng Phòng máy 3D Isometric (Phiên bản mới)" class="nav-external-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-amber-200 bg-white/5 hover:bg-amber-500/20 hover:text-white border border-amber-400/25 transition group whitespace-nowrap cursor-pointer">
+          <span class="flex items-center space-x-3">
+            <i class="fa-solid fa-cubes w-5 text-center text-amber-300 text-sm shrink-0"></i>
+            <span class="sidebar-label font-bold text-xs">Phòng máy 3D</span>
+          </span>
+          <span class="sidebar-label px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[9px] font-extrabold uppercase">Mới</span>
         </a>
 
         <a href="#computers" data-tab="computers" title="Quản lý Thiết bị (104 máy)" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
