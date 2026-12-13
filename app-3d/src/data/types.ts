@@ -144,12 +144,20 @@ export interface AgentTaskStep {
   detail?: string;
 }
 
+export interface CoordinatorActionLink {
+  label: string;
+  kind: 'open_room' | 'open_computer' | 'open_kanban' | 'open_workflow' | 'export_excel';
+  roomId?: RoomId;
+  computerId?: string;
+}
+
 export interface CoordinatorMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
   timestamp: string;
   steps?: AgentTaskStep[];
+  actions?: CoordinatorActionLink[];
 }
 
 export const STATUS_META: Record<

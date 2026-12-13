@@ -103,6 +103,8 @@ interface LabStoreState {
   // Coordinator Chat
   addCoordinatorMessage: (msg: CoordinatorMessage) => void;
   updateCoordinatorMessage: (id: string, patch: Partial<CoordinatorMessage>) => void;
+  clearCoordinatorMessages: () => void;
+  setRoomOperationalStatus: (roomId: RoomId, targetStatus: 'available' | 'off') => number;
 
   // Persistence Export / Import / Reset
   exportStateJson: () => string;
@@ -212,8 +214,8 @@ export const useLabStore = create<LabStoreState>()(
         {
           id: 'coord-welcome',
           role: 'assistant',
-          text: 'Xin chào! Tôi là Trợ lý điều phối mô phỏng (chạy giả lập nội bộ). Hãy nhập yêu cầu như "Kiểm tra toàn bộ PM3", "Rà soát mạng PM1" hoặc "Tạo kế hoạch kiểm kê PM2".',
-          timestamp: 'Hệ thống sẵn sàng',
+          text: 'Trợ lý điều phối phòng máy đã sẵn sàng vận hành thực tế. Bạn có thể giao lệnh trực tiếp như: "Kiểm tra toàn bộ PM3", "Báo lỗi PM3-PC005 mất mạng", "Lập bảo trì PM2-PC010", "Đặt PM1 sẵn sàng" hoặc "Xuất báo cáo Excel".',
+          timestamp: 'Sẵn sàng',
         },
       ],
 
@@ -627,6 +629,50 @@ export const useLabStore = create<LabStoreState>()(
             m.id === id ? { ...m, ...patch } : m
           ),
         })),
+
+      clearCoordinatorMessages: () =>
+        set({
+          coordinatorMessages: [
+            {
+              id: `coord-welcome-${Date.now()}`,
+              role: 'assistant',
+              text: 'Đã làm mới phiên điều phối. Nhập lệnh thực tế như "Kiểm tra toàn bộ PM3", "Báo lỗi PM1-PC008 mất mạng", "Đặt PM2 sẵn sàng" hoặc "Xuất Excel".',
+              timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            },
+          ],
+        }),
+
+      setRoomOperationalStatus: (roomId, targetStatus) => {
+        let changed = 0;
+        set((state) => {
+          const nowStr = formatSimTime(state.simConfig.simDate, state.simConfig.simMinutes);
+          const nextComputers = state.computers.map((c) => {
+            if (c.roomId !== roomId) return c;
+            if (c.status === 'error' || c.status === 'maintenance') return c;
+            changed++;
+            return {
+              ...c,
+              status: targetStatus as ComputerStatus,
+              currentStudent: undefined,
+              history: [
+                {
+                  id: `hist-${Date.now()}-${c.seatNumber}`,
+                  timestamp: nowStr,
+                  event:
+                    targetStatus === 'available'
+                      ? 'Điều phối chuyển trạng thái Rảnh (sẵn sàng ca học/thi)'
+                      : 'Điều phối tắt máy cuối ca',
+                  actor: 'Trợ lý điều phối',
+                  dataSource: 'real' as const,
+                },
+                ...c.history.slice(0, 19),
+              ],
+            };
+          });
+          return { computers: nextComputers };
+        });
+        return changed;
+      },
 
       exportStateJson: () => {
         const s = get();
