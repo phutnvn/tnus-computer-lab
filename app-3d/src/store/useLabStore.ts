@@ -98,6 +98,7 @@ interface LabStoreState {
   setSimConfig: (patch: Partial<SimulationConfig>) => void;
   advanceSimulationTick: () => void;
   applyDemoStatuses: () => void;
+  loadSimulatedSeedData: () => void;
   clearSimulatedSeedData: () => void;
 
   // Coordinator Chat
@@ -207,8 +208,8 @@ export const useLabStore = create<LabStoreState>()(
       computers: createInitialRealComputers(),
       schedules: REAL_SCHEDULES,
       sessions: [],
-      incidents: SEED_SIMULATED_INCIDENTS,
-      maintenanceTasks: SEED_SIMULATED_MAINTENANCE,
+      incidents: [],
+      maintenanceTasks: [],
       usageLogs: makeDefaultUsageLogs(),
       coordinatorMessages: [
         {
@@ -222,9 +223,9 @@ export const useLabStore = create<LabStoreState>()(
       simConfig: {
         playing: false,
         speed: 1,
-        simDate: '2026-12-10',
+        simDate: '2026-12-14',
         simMinutes: 8 * 60 + 15, // 08:15 sáng
-        incidentProbability: 0.08,
+        incidentProbability: 0.05,
         autoCreateTicket: true,
       },
 
@@ -607,6 +608,18 @@ export const useLabStore = create<LabStoreState>()(
           }),
         })),
 
+      loadSimulatedSeedData: () =>
+        set((state) => ({
+          incidents: [
+            ...SEED_SIMULATED_INCIDENTS.filter((s) => !state.incidents.some((i) => i.id === s.id)),
+            ...state.incidents,
+          ],
+          maintenanceTasks: [
+            ...SEED_SIMULATED_MAINTENANCE.filter((s) => !state.maintenanceTasks.some((m) => m.id === s.id)),
+            ...state.maintenanceTasks,
+          ],
+        })),
+
       clearSimulatedSeedData: () =>
         set((state) => ({
           incidents: state.incidents.filter((i) => i.dataSource !== 'simulated'),
@@ -719,13 +732,13 @@ export const useLabStore = create<LabStoreState>()(
           computers: createInitialRealComputers(),
           schedules: REAL_SCHEDULES,
           sessions: [],
-          incidents: SEED_SIMULATED_INCIDENTS,
-          maintenanceTasks: SEED_SIMULATED_MAINTENANCE,
+          incidents: [],
+          maintenanceTasks: [],
           selectedComputerId: null,
         }),
     }),
     {
-      name: 'tnus-lab-3d-state-v1',
+      name: 'tnus-lab-3d-prod-v2',
       partialize: (state) => ({
         darkMode: state.darkMode,
         activeRoomId: state.activeRoomId,

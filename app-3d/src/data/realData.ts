@@ -1,4 +1,7 @@
-import { Computer, Room, RoomId, Schedule } from './types';
+import { Computer, Room, RoomId } from './types';
+import { SYNCED_REAL_SCHEDULES } from './realSchedulesGenerated';
+
+export const REAL_SCHEDULES = SYNCED_REAL_SCHEDULES;
 
 /**
  * DỮ LIỆU THỰC TẾ — KHOA TOÁN - TIN, TRƯỜNG ĐẠI HỌC KHOA HỌC – ĐẠI HỌC THÁI NGUYÊN
@@ -151,125 +154,6 @@ function buildRoomComputers(room: Room): Computer[] {
 export function createInitialRealComputers(): Computer[] {
   return REAL_ROOMS.flatMap((room) => buildRoomComputers(room));
 }
-
-/**
- * Lịch thực hành & Lịch thi THẬT trích từ dữ liệu HK1 năm học 2026–2027 đã cung cấp
- * (Không bao gồm lịch giảng dạy đã kết thúc của GV Vũ Thị Phương)
- */
-export const REAL_SCHEDULES: Schedule[] = [
-  {
-    id: 'REAL-SCH-001',
-    roomId: 'PM1',
-    date: '2026-12-10',
-    startPeriod: 1,
-    endPeriod: 3,
-    subject: 'Lập trình hướng đối tượng (Java)',
-    lecturer: 'TS. Nguyễn Văn Hòa',
-    className: 'CNTT K23A',
-    studentCount: 28,
-    kind: 'practice',
-    note: 'Thực hành chính khóa HK1 2026–2027',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-002',
-    roomId: 'PM2',
-    date: '2026-12-10',
-    startPeriod: 1,
-    endPeriod: 4,
-    subject: 'Cơ sở dữ liệu',
-    lecturer: 'ThS. Phạm Thị Lan',
-    className: 'KHMT K23',
-    studentCount: 24,
-    kind: 'practice',
-    note: 'Thực hành SQL Server',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-003',
-    roomId: 'PM3',
-    date: '2026-12-10',
-    startPeriod: 2,
-    endPeriod: 5,
-    subject: 'Tin học đại cương',
-    lecturer: 'ThS. Lê Minh Tuấn',
-    className: 'ToánV1 K24',
-    studentCount: 22,
-    kind: 'practice',
-    note: 'Phòng Dell OptiPlex A1-505',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-004',
-    roomId: 'PM4',
-    date: '2026-12-10',
-    startPeriod: 1,
-    endPeriod: 4,
-    subject: 'Thi HK1: Ứng dụng CNTT trong du lịch',
-    lecturer: 'Hội đồng thi Khoa Toán - Tin',
-    className: 'K23 - Ca sáng',
-    studentCount: 24,
-    kind: 'exam',
-    note: 'Lịch thi kết thúc học phần HK1 2026–2027',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-005',
-    roomId: 'PM1',
-    date: '2026-12-10',
-    startPeriod: 6,
-    endPeriod: 9,
-    subject: 'Phát triển ứng dụng Web',
-    lecturer: 'ThS. Trịnh Minh Phú',
-    className: 'CNTT K22B',
-    studentCount: 29,
-    kind: 'practice',
-    note: 'Thực hành React & TypeScript',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-006',
-    roomId: 'PM3',
-    date: '2026-12-10',
-    startPeriod: 6,
-    endPeriod: 8,
-    subject: 'Thi HK1: Nhập môn Khoa học dữ liệu',
-    lecturer: 'Hội đồng thi Khoa Toán - Tin',
-    className: 'K23 - Ca chiều',
-    studentCount: 23,
-    kind: 'exam',
-    note: 'Lịch thi kết thúc học phần HK1 2026–2027',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-007',
-    roomId: 'PM2',
-    date: '2026-12-11',
-    startPeriod: 1,
-    endPeriod: 4,
-    subject: 'Mạng máy tính & An ninh mạng',
-    lecturer: 'TS. Trần Quốc Bảo',
-    className: 'CNTT K22A',
-    studentCount: 25,
-    kind: 'practice',
-    note: 'Thực hành cấu hình Switch & VLAN',
-    dataSource: 'real',
-  },
-  {
-    id: 'REAL-SCH-008',
-    roomId: 'PM4',
-    date: '2026-12-11',
-    startPeriod: 6,
-    endPeriod: 9,
-    subject: 'Thi HK1: Tin học đại cương',
-    lecturer: 'Hội đồng thi Khoa Toán - Tin',
-    className: 'K24 - Ca chiều',
-    studentCount: 24,
-    kind: 'exam',
-    note: 'Lịch thi kết thúc học phần HK1 2026–2027',
-    dataSource: 'real',
-  },
-];
 
 export function getRoomById(id: RoomId): Room {
   return REAL_ROOMS.find((r) => r.id === id) || REAL_ROOMS[0];

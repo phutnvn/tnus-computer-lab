@@ -9,6 +9,7 @@ export const SettingsView: React.FC = () => {
   const toggleDarkMode = useLabStore((s) => s.toggleDarkMode);
   const exportStateJson = useLabStore((s) => s.exportStateJson);
   const importStateJson = useLabStore((s) => s.importStateJson);
+  const loadSimulatedSeedData = useLabStore((s) => s.loadSimulatedSeedData);
   const clearSimulatedSeedData = useLabStore((s) => s.clearSimulatedSeedData);
   const resetToRealBaseline = useLabStore((s) => s.resetToRealBaseline);
 
@@ -101,6 +102,16 @@ export const SettingsView: React.FC = () => {
               <span>Import JSON</span>
               <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
             </label>
+
+            <button
+              onClick={() => {
+                loadSimulatedSeedData();
+                setNotice('Đã nạp bộ dữ liệu mẫu gắn nhãn "Dữ liệu giả lập" để thử nghiệm Kanban & Dòng việc.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-700 border border-blue-200 font-bold transition"
+            >
+              <span>Nạp dữ liệu giả lập mẫu</span>
+            </button>
 
             <button
               onClick={() => {
