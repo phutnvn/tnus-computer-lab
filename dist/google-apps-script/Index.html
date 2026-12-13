@@ -709,17 +709,12 @@ html.dark .cmd-item-active {
           <span class="sidebar-label font-medium text-xs">Dashboard Tổng quan</span>
         </a>
 
-        <a href="#simulation" data-tab="simulation" title="Sơ đồ Mô phỏng 2D" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
-          <i class="fa-solid fa-vr-cardboard w-5 text-center text-emerald-400 text-sm shrink-0"></i>
-          <span class="sidebar-label font-medium text-xs">Sơ đồ Mô phỏng 2D</span>
-        </a>
-
-        <a id="nav-link-lab-3d" href="./3d/" onclick="if (/script\.google|googleusercontent|file:/i.test(window.location.href)) { window.open('https://phutnvn.github.io/tnus-computer-lab/3d/', '_blank'); return false; }" title="Mở Mô phỏng Phòng máy 3D Isometric (Phiên bản mới)" class="nav-external-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-amber-200 bg-white/5 hover:bg-amber-500/20 hover:text-white border border-amber-400/25 transition group whitespace-nowrap cursor-pointer">
+        <a href="#simulation" data-tab="simulation" title="Phòng máy 3D Isometric (PM1–PM4)" onclick="window.switchTab('simulation'); return false;" class="nav-tab-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <span class="flex items-center space-x-3">
             <i class="fa-solid fa-cubes w-5 text-center text-amber-300 text-sm shrink-0"></i>
-            <span class="sidebar-label font-bold text-xs">Phòng máy 3D</span>
+            <span class="sidebar-label font-semibold text-xs">Phòng máy 3D</span>
           </span>
-          <span class="sidebar-label px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[9px] font-extrabold uppercase">Mới</span>
+          <span class="sidebar-label px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[9px] font-extrabold uppercase">3D</span>
         </a>
 
         <a href="#computers" data-tab="computers" title="Quản lý Thiết bị (104 máy)" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
@@ -981,8 +976,8 @@ html.dark .cmd-item-active {
               <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
                 <button onclick="document.querySelector('[data-tab=simulation]').click()" 
                   class="px-3.5 py-2.5 bg-[#1976D2] hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition shadow-sm border border-sky-400/30 flex items-center space-x-2 group">
-                  <i class="fa-solid fa-network-wired text-sky-100 transition-transform"></i>
-                  <span>Mở Sơ đồ 2D</span>
+                  <i class="fa-solid fa-cubes text-amber-300 transition-transform"></i>
+                  <span>Mở Phòng máy 3D</span>
                 </button>
                 <button onclick="document.querySelector('[data-tab=schedule]').click()" 
                   class="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold transition flex items-center space-x-2">
@@ -1141,7 +1136,7 @@ html.dark .cmd-item-active {
               </div>
               <span class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium bg-white px-3 py-1 rounded-full border border-slate-200 shadow-2xs">
                 <i class="fa-regular fa-hand-pointer text-blue-600"></i>
-                <span>Nhấp vào phòng để mở sơ đồ 2D</span>
+                <span>Nhấp vào phòng để mở Phòng máy 3D</span>
               </span>
             </div>
 
@@ -1188,7 +1183,7 @@ html.dark .cmd-item-active {
                   </div>
                   <button onclick="event.stopPropagation(); window.navigateToLab('PM1')" 
                     class="shrink-0 whitespace-nowrap px-3 py-1.5 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 hover:border-blue-600 rounded-xl font-bold text-xs transition-all shadow-2xs flex items-center gap-1.5 group-hover:bg-blue-600 group-hover:text-white">
-                    <span>Sơ đồ 2D</span>
+                    <span>Phòng máy 3D</span>
                     <i class="fa-solid fa-chevron-right text-[9px]"></i>
                   </button>
                 </div>
@@ -1230,7 +1225,7 @@ html.dark .cmd-item-active {
                   </div>
                   <button onclick="event.stopPropagation(); window.navigateToLab('PM2')" 
                     class="shrink-0 whitespace-nowrap px-3 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200/80 hover:border-indigo-600 rounded-xl font-bold text-xs transition-all shadow-2xs flex items-center gap-1.5 group-hover:bg-indigo-600 group-hover:text-white">
-                    <span>Sơ đồ 2D</span>
+                    <span>Phòng máy 3D</span>
                     <i class="fa-solid fa-chevron-right text-[9px]"></i>
                   </button>
                 </div>
@@ -1272,7 +1267,7 @@ html.dark .cmd-item-active {
                   </div>
                   <button onclick="event.stopPropagation(); window.navigateToLab('PM3')" 
                     class="shrink-0 whitespace-nowrap px-3 py-1.5 bg-cyan-50 hover:bg-cyan-600 text-cyan-700 hover:text-white border border-cyan-200/80 hover:border-cyan-600 rounded-xl font-bold text-xs transition-all shadow-2xs flex items-center gap-1.5 group-hover:bg-cyan-600 group-hover:text-white">
-                    <span>Sơ đồ 2D</span>
+                    <span>Phòng máy 3D</span>
                     <i class="fa-solid fa-chevron-right text-[9px]"></i>
                   </button>
                 </div>
@@ -1314,7 +1309,7 @@ html.dark .cmd-item-active {
                   </div>
                   <button onclick="event.stopPropagation(); window.navigateToLab('PM4')" 
                     class="shrink-0 whitespace-nowrap px-3 py-1.5 bg-teal-50 hover:bg-teal-600 text-teal-700 hover:text-white border border-teal-200/80 hover:border-teal-600 rounded-xl font-bold text-xs transition-all shadow-2xs flex items-center gap-1.5 group-hover:bg-teal-600 group-hover:text-white">
-                    <span>Sơ đồ 2D</span>
+                    <span>Phòng máy 3D</span>
                     <i class="fa-solid fa-chevron-right text-[9px]"></i>
                   </button>
                 </div>
@@ -1552,11 +1547,28 @@ html.dark .cmd-item-active {
 
         </section>
 
-        <!-- ==================== TAB 2: SƠ ĐỒ MÔ PHỎNG 2D PHÒNG MÁY ==================== -->
-        <section id="tab-pane-simulation" class="tab-content-panel hidden h-full">
-          <div id="lab-simulation-container" class="h-full">
-            <!-- Nạp bởi LabSimulation class -->
+        <!-- ==================== TAB 2: PHÒNG MÁY 3D ISOMETRIC (PM1–PM4) ==================== -->
+        <section id="tab-pane-simulation" class="tab-content-panel hidden flex-1 flex flex-col min-h-0">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200/90 shadow-2xs text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-cubes text-xs"></i>
+              </span>
+              <div>
+                <div class="font-extrabold text-[#12345A] leading-tight">Phòng máy 3D Isometric • PM1 – PM4 (104 máy)</div>
+                <div class="text-[10.5px] text-slate-500">Tương tác trực tiếp 3D, chạy mô phỏng theo lịch, Dòng việc & Kanban</div>
+              </div>
+            </div>
+            <button type="button" onclick="window.open3DLabFullscreen && window.open3DLabFullscreen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1976D2] hover:bg-blue-700 text-white font-bold text-[11px] transition shadow-2xs cursor-pointer" title="Mở giao diện Phòng máy 3D toàn màn hình ở tab mới">
+              <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+              <span>Mở toàn màn hình 3D</span>
+            </button>
           </div>
+          <div class="relative flex-1 min-h-[620px] h-[calc(100vh-195px)] rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-50">
+            <iframe id="lab-3d-iframe" title="Mô phỏng Phòng máy 3D Isometric - Khoa Toán - Tin" class="w-full h-full border-0" loading="lazy" allow="fullscreen"></iframe>
+          </div>
+          <!-- Giữ container ẩn để tương thích tuyệt đối với các hàm kiểm thử cũ -->
+          <div id="lab-simulation-container" class="hidden"></div>
         </section>
 
         <!-- ==================== TAB 3: QUẢN LÝ THIẾT BỊ (104 MÁY TÍNH) ==================== -->
@@ -17088,7 +17100,7 @@ window.switchTab = function(targetTab) {
   // 2B. Cập nhật Breadcrumb động theo phân hệ
   const breadcrumbMap = {
     dashboard: 'Dashboard Tổng quan',
-    simulation: 'Sơ đồ Mô phỏng 2D',
+    simulation: 'Phòng máy 3D',
     computers: 'Quản lý Thiết bị (104 máy)',
     schedule: 'Lịch thực hành',
     maintenance: 'Bảo trì & Sự cố',
@@ -17108,15 +17120,8 @@ window.switchTab = function(targetTab) {
         window.chartManager.initDashboardCharts();
       }
     } else if (targetTab === 'simulation') {
-      if (window.labSimulation) {
-        window.labSimulation.loadLab(window.labSimulation.currentLabId || 'PM1');
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            if (window.labSimulation && typeof window.labSimulation.fitToScreen === 'function') {
-              window.labSimulation.fitToScreen();
-            }
-          }, 80);
-        });
+      if (typeof window.ensure3DLabIframe === 'function') {
+        window.ensure3DLabIframe();
       }
     } else if (targetTab === 'computers') {
       if (typeof renderComputerTable === 'function') renderComputerTable();
@@ -17150,44 +17155,73 @@ window.switchTab = function(targetTab) {
 };
 
 // ============================================================================
-// ĐIỀU HƯỚNG LIÊN KẾT ĐỒNG BỘ GIỮA CÁC PHÂN HỆ (CROSS-MODULE DEEP LINKING)
+// ĐIỀU HƯỚNG LIÊN KẾT ĐỒNG BỘ GIỮA CÁC PHÂN HỆ (CROSS-MODULE DEEP LINKING • 3D)
 // ============================================================================
 
-// 1. Chuyển thẳng đến sơ đồ phòng máy cụ thể (PM1, PM2, PM3, PM4)
+window.get3DLabBaseUrl = function() {
+  const href = (typeof window !== 'undefined' && window.location) ? window.location.href : '';
+  if (/script\.google|googleusercontent|file:/i.test(href)) {
+    return 'https://phutnvn.github.io/tnus-computer-lab/3d/';
+  }
+  return './3d/';
+};
+
+window.ensure3DLabIframe = function(roomId, computerId) {
+  const iframe = document.getElementById('lab-3d-iframe');
+  if (!iframe) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  const params = new URLSearchParams();
+  params.set('embed', '1');
+  if (roomId) params.set('room', String(roomId).toUpperCase());
+  if (computerId) params.set('comp', String(computerId).trim());
+  params.set('theme', isDark ? 'dark' : 'light');
+
+  if (!iframe.dataset.loaded) {
+    iframe.dataset.loaded = '1';
+    iframe.src = `${window.get3DLabBaseUrl()}?${params.toString()}`;
+    return;
+  }
+
+  // Nếu iframe đã nạp sẵn → gửi lệnh postMessage chuyển phòng / định vị máy tức thì (không reload)
+  if ((roomId || computerId) && iframe.contentWindow) {
+    try {
+      iframe.contentWindow.postMessage(
+        { type: 'TNUS_SELECT_ROOM', roomId: roomId || '', computerId: computerId || '' },
+        '*'
+      );
+    } catch (e) {}
+  }
+};
+
+window.open3DLabFullscreen = function() {
+  window.open(window.get3DLabBaseUrl(), '_blank');
+};
+
+// 1. Chuyển thẳng đến Phòng máy 3D cụ thể (PM1, PM2, PM3, PM4)
 window.navigateToLab = function(labId) {
   if (!labId) return;
   const upperLab = labId.toUpperCase();
   window.switchTab('simulation');
   setTimeout(() => {
-    if (window.labSimulation && typeof window.labSimulation.switchLab === 'function') {
-      window.labSimulation.switchLab(upperLab);
+    if (typeof window.ensure3DLabIframe === 'function') {
+      window.ensure3DLabIframe(upperLab);
     }
-  }, 100);
+  }, 60);
 };
 
-// 2. Định vị máy tính trên Sơ đồ 2D từ bất kỳ phân hệ nào (Dashboard, Thiết bị, Lịch học, Sự cố)
+// 2. Định vị máy tính trên Phòng máy 3D từ bất kỳ phân hệ nào (Dashboard, Thiết bị, Lịch học, Sự cố)
 window.locateComputerOn2D = function(computerId) {
   if (!computerId) return;
   const compId = computerId.trim();
   const comp = (window.appState?.computers || []).find(c => c.id === compId);
   const labId = comp ? comp.labId : compId.split('-')[0].toUpperCase();
 
-  // Chuyển sang Tab Sơ đồ 2D
   window.switchTab('simulation');
-
-  // Đổi sang đúng phòng máy và cuộn trọng tâm vào máy với hiệu ứng highlight
   setTimeout(() => {
-    if (window.labSimulation) {
-      if (labId && window.labSimulation.currentLabId !== labId) {
-        window.labSimulation.switchLab(labId);
-      }
-      setTimeout(() => {
-        if (typeof window.labSimulation.centerOnComputer === 'function') {
-          window.labSimulation.centerOnComputer(compId);
-        }
-      }, 150);
+    if (typeof window.ensure3DLabIframe === 'function') {
+      window.ensure3DLabIframe(labId, compId);
     }
-  }, 120);
+  }, 60);
 };
 
 // Điều hướng Single Page Application (Tabs)
@@ -25169,6 +25203,12 @@ window.toggleAppTheme = function(forceMode) {
   try {
     localStorage.setItem('tnus_theme', isDark ? 'dark' : 'light');
   } catch (e) {}
+  const iframe3d = document.getElementById('lab-3d-iframe');
+  if (iframe3d && iframe3d.contentWindow) {
+    try {
+      iframe3d.contentWindow.postMessage({ type: 'TNUS_SYNC_THEME', dark: isDark }, '*');
+    } catch (e) {}
+  }
 };
 
 // Command Palette (Tìm kiếm nhanh toàn cục Ctrl + K)
@@ -25207,7 +25247,7 @@ window.renderCommandPaletteResults = function(rawQuery) {
   // 1. Điều hướng nhanh
   const navActions = [
     { group: 'Điều hướng', title: 'Dashboard Tổng quan', sub: 'Chỉ số KPI, 4 phòng máy & biểu đồ', icon: 'fa-chart-pie text-sky-600', action: () => window.switchTab && window.switchTab('dashboard') },
-    { group: 'Điều hướng', title: 'Sơ đồ Mô phỏng 2D', sub: 'Tương tác trực quan 104 máy PM1–PM4', icon: 'fa-vr-cardboard text-emerald-600', action: () => window.switchTab && window.switchTab('simulation') },
+    { group: 'Điều hướng', title: 'Phòng máy 3D', sub: 'Mô phỏng 3D Isometric 104 máy PM1–PM4, Dòng việc & Kanban', icon: 'fa-cubes text-amber-500', action: () => window.switchTab && window.switchTab('simulation') },
     { group: 'Điều hướng', title: 'Quản lý Thiết bị (104 máy)', sub: 'Danh sách cấu hình, IP & trạng thái', icon: 'fa-computer text-amber-600', action: () => window.switchTab && window.switchTab('computers') },
     { group: 'Điều hướng', title: 'Lịch thực hành & Lịch thi', sub: 'Lịch giảng dạy & 276 ca thi HK1 2026–2027', icon: 'fa-calendar-days text-indigo-600', action: () => window.switchTab && window.switchTab('schedule') },
     { group: 'Điều hướng', title: 'Bảo trì & Sự cố', sub: 'Theo dõi phiếu báo hỏng & sửa chữa', icon: 'fa-wrench text-rose-600', action: () => window.switchTab && window.switchTab('maintenance') },

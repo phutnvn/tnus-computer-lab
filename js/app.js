@@ -814,7 +814,7 @@ window.switchTab = function(targetTab) {
   // 2B. Cập nhật Breadcrumb động theo phân hệ
   const breadcrumbMap = {
     dashboard: 'Dashboard Tổng quan',
-    simulation: 'Sơ đồ Mô phỏng 2D',
+    simulation: 'Phòng máy 3D',
     computers: 'Quản lý Thiết bị (104 máy)',
     schedule: 'Lịch thực hành',
     maintenance: 'Bảo trì & Sự cố',
@@ -834,15 +834,8 @@ window.switchTab = function(targetTab) {
         window.chartManager.initDashboardCharts();
       }
     } else if (targetTab === 'simulation') {
-      if (window.labSimulation) {
-        window.labSimulation.loadLab(window.labSimulation.currentLabId || 'PM1');
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            if (window.labSimulation && typeof window.labSimulation.fitToScreen === 'function') {
-              window.labSimulation.fitToScreen();
-            }
-          }, 80);
-        });
+      if (typeof window.ensure3DLabIframe === 'function') {
+        window.ensure3DLabIframe();
       }
     } else if (targetTab === 'computers') {
       if (typeof renderComputerTable === 'function') renderComputerTable();
@@ -876,44 +869,73 @@ window.switchTab = function(targetTab) {
 };
 
 // ============================================================================
-// ĐIỀU HƯỚNG LIÊN KẾT ĐỒNG BỘ GIỮA CÁC PHÂN HỆ (CROSS-MODULE DEEP LINKING)
+// ĐIỀU HƯỚNG LIÊN KẾT ĐỒNG BỘ GIỮA CÁC PHÂN HỆ (CROSS-MODULE DEEP LINKING • 3D)
 // ============================================================================
 
-// 1. Chuyển thẳng đến sơ đồ phòng máy cụ thể (PM1, PM2, PM3, PM4)
+window.get3DLabBaseUrl = function() {
+  const href = (typeof window !== 'undefined' && window.location) ? window.location.href : '';
+  if (/script\.google|googleusercontent|file:/i.test(href)) {
+    return 'https://phutnvn.github.io/tnus-computer-lab/3d/';
+  }
+  return './3d/';
+};
+
+window.ensure3DLabIframe = function(roomId, computerId) {
+  const iframe = document.getElementById('lab-3d-iframe');
+  if (!iframe) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  const params = new URLSearchParams();
+  params.set('embed', '1');
+  if (roomId) params.set('room', String(roomId).toUpperCase());
+  if (computerId) params.set('comp', String(computerId).trim());
+  params.set('theme', isDark ? 'dark' : 'light');
+
+  if (!iframe.dataset.loaded) {
+    iframe.dataset.loaded = '1';
+    iframe.src = `${window.get3DLabBaseUrl()}?${params.toString()}`;
+    return;
+  }
+
+  // Nếu iframe đã nạp sẵn → gửi lệnh postMessage chuyển phòng / định vị máy tức thì (không reload)
+  if ((roomId || computerId) && iframe.contentWindow) {
+    try {
+      iframe.contentWindow.postMessage(
+        { type: 'TNUS_SELECT_ROOM', roomId: roomId || '', computerId: computerId || '' },
+        '*'
+      );
+    } catch (e) {}
+  }
+};
+
+window.open3DLabFullscreen = function() {
+  window.open(window.get3DLabBaseUrl(), '_blank');
+};
+
+// 1. Chuyển thẳng đến Phòng máy 3D cụ thể (PM1, PM2, PM3, PM4)
 window.navigateToLab = function(labId) {
   if (!labId) return;
   const upperLab = labId.toUpperCase();
   window.switchTab('simulation');
   setTimeout(() => {
-    if (window.labSimulation && typeof window.labSimulation.switchLab === 'function') {
-      window.labSimulation.switchLab(upperLab);
+    if (typeof window.ensure3DLabIframe === 'function') {
+      window.ensure3DLabIframe(upperLab);
     }
-  }, 100);
+  }, 60);
 };
 
-// 2. Định vị máy tính trên Sơ đồ 2D từ bất kỳ phân hệ nào (Dashboard, Thiết bị, Lịch học, Sự cố)
+// 2. Định vị máy tính trên Phòng máy 3D từ bất kỳ phân hệ nào (Dashboard, Thiết bị, Lịch học, Sự cố)
 window.locateComputerOn2D = function(computerId) {
   if (!computerId) return;
   const compId = computerId.trim();
   const comp = (window.appState?.computers || []).find(c => c.id === compId);
   const labId = comp ? comp.labId : compId.split('-')[0].toUpperCase();
 
-  // Chuyển sang Tab Sơ đồ 2D
   window.switchTab('simulation');
-
-  // Đổi sang đúng phòng máy và cuộn trọng tâm vào máy với hiệu ứng highlight
   setTimeout(() => {
-    if (window.labSimulation) {
-      if (labId && window.labSimulation.currentLabId !== labId) {
-        window.labSimulation.switchLab(labId);
-      }
-      setTimeout(() => {
-        if (typeof window.labSimulation.centerOnComputer === 'function') {
-          window.labSimulation.centerOnComputer(compId);
-        }
-      }, 150);
+    if (typeof window.ensure3DLabIframe === 'function') {
+      window.ensure3DLabIframe(labId, compId);
     }
-  }, 120);
+  }, 60);
 };
 
 // Điều hướng Single Page Application (Tabs)
@@ -8895,6 +8917,12 @@ window.toggleAppTheme = function(forceMode) {
   try {
     localStorage.setItem('tnus_theme', isDark ? 'dark' : 'light');
   } catch (e) {}
+  const iframe3d = document.getElementById('lab-3d-iframe');
+  if (iframe3d && iframe3d.contentWindow) {
+    try {
+      iframe3d.contentWindow.postMessage({ type: 'TNUS_SYNC_THEME', dark: isDark }, '*');
+    } catch (e) {}
+  }
 };
 
 // Command Palette (Tìm kiếm nhanh toàn cục Ctrl + K)
@@ -8933,7 +8961,7 @@ window.renderCommandPaletteResults = function(rawQuery) {
   // 1. Điều hướng nhanh
   const navActions = [
     { group: 'Điều hướng', title: 'Dashboard Tổng quan', sub: 'Chỉ số KPI, 4 phòng máy & biểu đồ', icon: 'fa-chart-pie text-sky-600', action: () => window.switchTab && window.switchTab('dashboard') },
-    { group: 'Điều hướng', title: 'Sơ đồ Mô phỏng 2D', sub: 'Tương tác trực quan 104 máy PM1–PM4', icon: 'fa-vr-cardboard text-emerald-600', action: () => window.switchTab && window.switchTab('simulation') },
+    { group: 'Điều hướng', title: 'Phòng máy 3D', sub: 'Mô phỏng 3D Isometric 104 máy PM1–PM4, Dòng việc & Kanban', icon: 'fa-cubes text-amber-500', action: () => window.switchTab && window.switchTab('simulation') },
     { group: 'Điều hướng', title: 'Quản lý Thiết bị (104 máy)', sub: 'Danh sách cấu hình, IP & trạng thái', icon: 'fa-computer text-amber-600', action: () => window.switchTab && window.switchTab('computers') },
     { group: 'Điều hướng', title: 'Lịch thực hành & Lịch thi', sub: 'Lịch giảng dạy & 276 ca thi HK1 2026–2027', icon: 'fa-calendar-days text-indigo-600', action: () => window.switchTab && window.switchTab('schedule') },
     { group: 'Điều hướng', title: 'Bảo trì & Sự cố', sub: 'Theo dõi phiếu báo hỏng & sửa chữa', icon: 'fa-wrench text-rose-600', action: () => window.switchTab && window.switchTab('maintenance') },
