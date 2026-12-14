@@ -944,7 +944,7 @@ class ScheduleManager {
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-slate-800 flex items-center">
-                <i class="fa-solid fa-calendar-check text-blue-600 mr-2"></i>Quản Lý Thời Khóa Biểu Thực Hành Phòng Máy
+                <i class="fa-solid fa-calendar-check text-blue-600 mr-2"></i>Quản Lý Lịch Thi - Thực Hành Phòng Máy
               </h2>
               <p class="text-xs text-slate-500 mt-0.5">
                 Khoa Toán - Tin • Quản trị phòng máy Tầng 5, Nhà A1 • Cán bộ phụ trách: <strong>ThS. Trịnh Minh Phú (0975.090.666)</strong>
@@ -3315,7 +3315,7 @@ class ScheduleManager {
           </tr>
         </table>
 
-        <div class="title">LỊCH THỰC HÀNH PHÒNG MÁY TÍNH (TẦNG 5, NHÀ A1)</div>
+        <div class="title">LỊCH THI - THỰC HÀNH PHÒNG MÁY TÍNH (TẦNG 5, NHÀ A1)</div>
         <div class="sub-title">Học kỳ I, Năm học 2026 - 2027 • ${this.selectedDate === 'all' ? 'Toàn bộ học kỳ' : 'Ngày thực hiện: ' + targetDate}</div>
 
         <table class="data-table">

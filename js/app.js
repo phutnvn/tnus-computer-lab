@@ -816,7 +816,7 @@ window.switchTab = function(targetTab) {
     dashboard: 'Dashboard Tổng quan',
     simulation: 'Phòng máy 3D',
     computers: 'Quản lý Thiết bị (104 máy)',
-    schedule: 'Lịch thực hành',
+    schedule: 'Lịch Thi - Thực hành',
     maintenance: 'Bảo trì & Sự cố',
     reports: 'Báo cáo – Thống kê',
     users: 'Quản trị Hệ thống & Phân quyền'
@@ -1480,7 +1480,7 @@ window.switchToUser = function(userId) {
 
   if (targetRole === 'teacher' || targetRole === 'student') {
     targetTab = 'schedule';
-    tabName = 'Lịch thực hành';
+    tabName = 'Lịch Thi - Thực hành';
   } else if (targetRole === 'lab_manager') {
     targetTab = 'computers';
     tabName = 'Quản lý Thiết bị (104 máy)';
@@ -7096,7 +7096,7 @@ window.openRoleLoginModal = function(roleParam, targetTab, prefillUsername = '')
       badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       iconClass: 'fa-chalkboard-user',
       destTab: targetTab || 'schedule',
-      destTabLabel: 'Lịch Thực Hành Phòng Máy'
+      destTabLabel: 'Lịch Thi - Thực hành Phòng Máy'
     },
     admin: {
       roleTitle: 'QUẢN TRỊ VIÊN HỆ THỐNG',
@@ -8233,7 +8233,7 @@ window.handleLoginSubmit = function(username, password, explicitTargetTab = null
     teacher: {
       badge: 'Giảng viên',
       badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-      tabName: 'Lịch thực hành',
+      tabName: 'Lịch Thi - Thực hành',
       powers: [
         'Đăng ký ca thực hành mới và quản lý lịch giảng dạy',
         'Mở ca thực hành lớp học và xác nhận trả phòng',
@@ -8963,7 +8963,7 @@ window.renderCommandPaletteResults = function(rawQuery) {
     { group: 'Điều hướng', title: 'Dashboard Tổng quan', sub: 'Chỉ số KPI, 4 phòng máy & biểu đồ', icon: 'fa-chart-pie text-sky-600', action: () => window.switchTab && window.switchTab('dashboard') },
     { group: 'Điều hướng', title: 'Phòng máy 3D', sub: 'Mô phỏng 3D Isometric 104 máy PM1–PM4, Dòng việc & Kanban', icon: 'fa-cubes text-amber-500', action: () => window.switchTab && window.switchTab('simulation') },
     { group: 'Điều hướng', title: 'Quản lý Thiết bị (104 máy)', sub: 'Danh sách cấu hình, IP & trạng thái', icon: 'fa-computer text-amber-600', action: () => window.switchTab && window.switchTab('computers') },
-    { group: 'Điều hướng', title: 'Lịch thực hành & Lịch thi', sub: 'Lịch giảng dạy & 276 ca thi HK1 2026–2027', icon: 'fa-calendar-days text-indigo-600', action: () => window.switchTab && window.switchTab('schedule') },
+    { group: 'Điều hướng', title: 'Lịch Thi - Thực hành', sub: 'Lịch giảng dạy & 276 ca thi HK1 2026–2027', icon: 'fa-calendar-days text-indigo-600', action: () => window.switchTab && window.switchTab('schedule') },
     { group: 'Điều hướng', title: 'Bảo trì & Sự cố', sub: 'Theo dõi phiếu báo hỏng & sửa chữa', icon: 'fa-wrench text-rose-600', action: () => window.switchTab && window.switchTab('maintenance') },
     { group: 'Điều hướng', title: 'Báo cáo – Thống kê', sub: 'Tổng hợp báo cáo & xuất Excel', icon: 'fa-chart-column text-teal-600', action: () => window.switchTab && window.switchTab('reports') }
   ];

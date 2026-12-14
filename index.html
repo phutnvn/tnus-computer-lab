@@ -110,9 +110,9 @@
 
         <div id="sidebar-section-ops" class="sidebar-section-title text-[10px] font-bold text-sky-300/80 uppercase tracking-wider px-3 pt-3.5 pb-1.5">Vận hành & Báo cáo</div>
 
-        <a href="#schedule" data-tab="schedule" title="Lịch thực hành & Lịch thi" onclick="window.switchTab('schedule'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+        <a href="#schedule" data-tab="schedule" title="Lịch Thi - Thực hành" onclick="window.switchTab('schedule'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-calendar-days w-5 text-center text-indigo-300 text-sm shrink-0"></i>
-          <span class="sidebar-label font-medium text-xs">Lịch thực hành</span>
+          <span class="sidebar-label font-medium text-xs">Lịch Thi - Thực hành</span>
         </a>
 
         <a href="#maintenance" data-tab="maintenance" title="Bảo trì & Sự cố" onclick="window.switchTab('maintenance'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
@@ -368,7 +368,7 @@
                 <button onclick="document.querySelector('[data-tab=schedule]').click()" 
                   class="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold transition flex items-center space-x-2">
                   <i class="fa-solid fa-calendar-check text-sky-300"></i>
-                  <span>Lịch thực hành</span>
+                  <span>Lịch Thi - Thực hành</span>
                 </button>
                 <button id="dash-btn-report" onclick="window.maintenanceManager.showCreateIncidentModal()" 
                   class="px-3.5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition shadow-sm border border-rose-400/30 flex items-center space-x-2">

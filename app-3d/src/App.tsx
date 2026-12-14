@@ -15,7 +15,7 @@ import { SettingsView } from './views/SettingsView';
 const NAV_TITLES: Record<string, string> = {
   overview: 'Tổng quan Hệ thống Phòng máy',
   rooms: 'Không gian Mô phỏng 3D Phòng máy',
-  schedule: 'Lịch thực hành & Lịch thi',
+  schedule: 'Lịch Thi - Thực hành',
   incidents: 'Quản lý Sự cố (Kanban)',
   maintenance: 'Kế hoạch Bảo trì Thiết bị',
   reports: 'Báo cáo & Nhập/Xuất Excel',

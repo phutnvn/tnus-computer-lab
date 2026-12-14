@@ -24,7 +24,7 @@ interface SidebarProps {
 const NAV_ITEMS: { id: SidebarNavId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
   { id: 'rooms', label: 'Phòng máy', icon: Box },
-  { id: 'schedule', label: 'Lịch thực hành', icon: CalendarDays },
+  { id: 'schedule', label: 'Lịch Thi - Thực hành', icon: CalendarDays },
   { id: 'incidents', label: 'Sự cố', icon: AlertTriangle },
   { id: 'maintenance', label: 'Bảo trì', icon: Wrench },
   { id: 'reports', label: 'Báo cáo', icon: BarChart3 },

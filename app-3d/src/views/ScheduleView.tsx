@@ -79,7 +79,7 @@ export const ScheduleView: React.FC = () => {
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
             <CalendarDays className="w-4 h-4 text-brand-600" />
-            Thêm buổi Lịch thực hành / Lịch thi
+            Thêm buổi Lịch Thi - Thực hành
           </h2>
           <span className="text-[11px] text-slate-500">Tự động cảnh báo trùng phòng & vượt sĩ số</span>
         </div>
