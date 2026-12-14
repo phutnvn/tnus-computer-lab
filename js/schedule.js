@@ -151,10 +151,84 @@ class ScheduleManager {
     this.selectedSession = 'all';     // all, sang, chieu, toi
     this.selectedStatus = 'all';      // all, live, upcoming, completed
     this.searchQuery = '';
+    this.showExpired = false;         // Mặc định TỰ ĐỘNG ẨN tất cả lịch thực hành/thi đã hết thời gian
     this.viewMode = 'matrix';         // 'matrix' (Ma trận TKB) hoặc 'list' (Danh sách)
     this.currentPage = 1;
     this.pageSize = 15;
     this.autoCheckInterval = null;
+  }
+
+  // Trích xuất ngày kết thúc đợt thực hành từ ghi chú (VD: "Thời gian: 05/10/2026-13/12/2026" -> "2026-12-13")
+  parseCourseEndDate(note) {
+    if (!note) return null;
+    const m = String(note).match(/(\d{2})\/(\d{2})\/(\d{4})\s*[-–]\s*(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!m) return null;
+    return `${m[6]}-${m[5]}-${m[4]}`;
+  }
+
+  // Trích xuất giờ kết thúc dạng "HH:MM" của ca học/ca thi
+  parseShiftEndTimeHHMM(sch) {
+    if (sch && sch.endTime && /^\d{1,2}:\d{2}$/.test(String(sch.endTime).trim())) {
+      const [h, m] = String(sch.endTime).trim().split(':');
+      return `${String(h).padStart(2, '0')}:${m}`;
+    }
+    const shiftStr = String((sch && sch.shift) || '');
+    const hm = shiftStr.match(/[-–]\s*(\d{1,2})\s*[h:]\s*(\d{2})/i);
+    if (hm) {
+      return `${String(hm[1]).padStart(2, '0')}:${hm[2]}`;
+    }
+    return '23:59';
+  }
+
+  // Kiểm tra tự động xem ca thực hành / ca thi đã hết thời gian hiệu lực chưa
+  isScheduleExpired(sch) {
+    if (!sch) return true;
+    const todayStr = this.getTodayDateStr();
+    const isExam = sch.type === 'Thi kết thúc học phần' || String(sch.id || '').startsWith('EXAM-');
+
+    // 1. Kiểm tra ngày kết thúc đợt thực hành trong ghi chú (áp dụng cho lịch thực hành chính khóa)
+    if (!isExam) {
+      const courseEndDate = this.parseCourseEndDate(sch.note);
+      if (courseEndDate) {
+        if (todayStr > courseEndDate) return true;
+        if (sch.date && sch.date > courseEndDate) return true;
+      }
+    }
+
+    // 2. Kiểm tra ngày diễn ra ca học/thi so với ngày hiện tại
+    if (sch.date && sch.date < todayStr) return true;
+
+    // 3. Nếu đúng ngày hôm nay -> kiểm tra đã qua giờ kết thúc ca chưa
+    if (sch.date === todayStr) {
+      const now = new Date();
+      const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const endHHMM = this.parseShiftEndTimeHHMM(sch);
+      if (nowHHMM > endHHMM) return true;
+    }
+
+    return false;
+  }
+
+  // Lấy tập lịch hiển thị trên cổng Lịch Thi - Thực hành (mặc định tự động ẩn lịch đã hết hạn)
+  getVisibleBaseSchedules() {
+    const all = (window.appState && window.appState.schedules) ? window.appState.schedules : [];
+    if (this.showExpired) return all;
+    return all.filter(s => !this.isScheduleExpired(s));
+  }
+
+  toggleShowExpired(checked) {
+    this.showExpired = Boolean(checked);
+    this.currentPage = 1;
+    const dateSelect = document.getElementById('sch-date-select');
+    if (dateSelect) {
+      dateSelect.innerHTML = this.getDateOptionsHtml();
+      if (!Array.from(dateSelect.options).some(o => o.value === this.selectedDate)) {
+        this.selectedDate = this.getTodayDateStr();
+      }
+      dateSelect.value = this.selectedDate;
+    }
+    this.renderMainContent();
+    this.updateKPIs();
   }
 
   getTodayDateStr() {
@@ -182,14 +256,14 @@ class ScheduleManager {
   }
 
   getDateOptionsHtml() {
-    const schedules = window.appState && window.appState.schedules ? window.appState.schedules : [];
+    const schedules = this.getVisibleBaseSchedules();
     const datesSet = new Set(schedules.map(s => s.date).filter(Boolean));
     const today = this.getTodayDateStr();
     datesSet.add(today);
     const sortedDates = Array.from(datesSet).sort();
     const upcomingCount = schedules.filter(s => s.date && s.date >= today).length;
 
-    let html = `<option value="all" ${this.selectedDate === 'all' ? 'selected' : ''}>📅 Tất cả các ngày (${schedules.length} ca)</option>`;
+    let html = `<option value="all" ${this.selectedDate === 'all' ? 'selected' : ''}>📅 Tất cả các ngày còn hiệu lực (${schedules.length} ca)</option>`;
     html += `<option value="upcoming_days" ${this.selectedDate === 'upcoming_days' ? 'selected' : ''}>🔜 Các ngày sắp diễn ra (${upcomingCount} ca)</option>`;
     sortedDates.forEach(date => {
       const isSelected = this.selectedDate === date;
@@ -1061,6 +1135,12 @@ class ScheduleManager {
               </select>
             </div>
 
+            <!-- Tự động ẩn lịch đã hết thời gian (kèm tùy chọn xem lại khi cần) -->
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-semibold cursor-pointer hover:bg-slate-100 transition" title="Hệ thống tự động ẩn các lịch thực hành/thi đã hết thời gian. Bật tùy chọn này nếu muốn tra cứu lại lịch sử cũ.">
+              <input type="checkbox" id="sch-toggle-expired" ${this.showExpired ? 'checked' : ''} onchange="window.scheduleManager.toggleShowExpired(this.checked)" class="rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+              <span>Hiện lịch đã hết hạn (<span id="sch-expired-count">0</span>)</span>
+            </label>
+
             <!-- Ô tìm kiếm thông minh -->
             <div class="relative w-48 sm:w-56 ml-auto">
               <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -1082,7 +1162,9 @@ class ScheduleManager {
 
   // Cập nhật các thẻ KPI đầu trang
   updateKPIs() {
-    const schedules = window.appState.schedules || [];
+    const allSchedules = window.appState.schedules || [];
+    const schedules = this.getVisibleBaseSchedules();
+    const expiredCount = allSchedules.filter(s => this.isScheduleExpired(s)).length;
     const total = schedules.length;
     const todayStr = this.getTodayDateStr();
     const todayList = this.selectedDate === 'upcoming_days'
@@ -1100,6 +1182,7 @@ class ScheduleManager {
     setEl('sch-kpi-today', todayList.length);
     setEl('sch-kpi-live', liveCount);
     setEl('sch-kpi-students', totalStudents.toLocaleString('vi-VN'));
+    setEl('sch-expired-count', expiredCount);
 
     setEl('sch-kpi-date-label', this.formatDateLabel(this.selectedDate, true));
   }
@@ -1137,9 +1220,9 @@ class ScheduleManager {
     this.updateKPIs();
   }
 
-  // Điều hướng ngày trước / ngày sau có lịch trong kỳ
+  // Điều hướng ngày trước / ngày sau có lịch còn hiệu lực
   stepDate(direction) {
-    const schedules = window.appState.schedules || [];
+    const schedules = this.getVisibleBaseSchedules();
     const dates = [...new Set(schedules.map(s => s.date).filter(Boolean))].sort();
     if (dates.length === 0) return;
     const cur = (this.selectedDate === 'all' || this.selectedDate === 'upcoming_days') ? this.getTodayDateStr() : this.selectedDate;
@@ -1215,9 +1298,9 @@ class ScheduleManager {
     this.setupDragAndDrop();
   }
 
-  // Lọc danh sách ca học theo các tiêu chí kết hợp
+  // Lọc danh sách ca học theo các tiêu chí kết hợp (tự động ẩn lịch đã hết thời gian)
   getFilteredSchedules() {
-    let list = [...(window.appState.schedules || [])];
+    let list = [...this.getVisibleBaseSchedules()];
 
     const todayStr = this.getTodayDateStr();
     if (this.selectedDate === 'upcoming_days') {
@@ -1288,7 +1371,7 @@ class ScheduleManager {
   // VIEW MODE 1: MA TRẬN THỜI KHÓA BIỂU 4 PHÒNG MÁY (WEEKLY MATRIX VIEW)
   // =========================================================================
   buildMatrixViewHtml() {
-    const allSchedules = window.appState.schedules || [];
+    const allSchedules = this.getVisibleBaseSchedules();
     const todayStr = this.getTodayDateStr();
     const upcomingDates = [...new Set(allSchedules.filter(s => s.date && s.date >= todayStr).map(s => s.date))].sort();
     const targetDate = (this.selectedDate === 'all' || this.selectedDate === 'upcoming_days')

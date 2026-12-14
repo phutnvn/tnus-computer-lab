@@ -18,8 +18,32 @@ export const ScheduleView: React.FC = () => {
   const [className, setClassName] = useState('');
   const [studentCount, setStudentCount] = useState(24);
   const [kind, setKind] = useState<'practice' | 'exam'>('practice');
+  const [showExpired, setShowExpired] = useState(false);
 
   const selectedRoom = rooms.find((r) => r.id === roomId) || rooms[0];
+
+  // Kiểm tra tự động xem ca thực hành / ca thi đã hết thời gian hiệu lực chưa
+  const isScheduleExpired = (s: Schedule): boolean => {
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    if (s.kind !== 'exam' && s.note) {
+      const m = String(s.note).match(/(\d{2})\/(\d{2})\/(\d{4})\s*[-–]\s*(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) {
+        const courseEnd = `${m[6]}-${m[5]}-${m[4]}`;
+        if (todayStr > courseEnd || s.date > courseEnd) return true;
+      }
+    }
+    if (s.date < todayStr) return true;
+    if (s.date === todayStr) {
+      const endInfo = PERIOD_TIME_MAP[s.endPeriod];
+      if (endInfo && nowMinutes > endInfo.end) return true;
+    }
+    return false;
+  };
 
   // Kiểm tra cảnh báo trùng phòng & sĩ số vượt số máy
   const warnings = useMemo(() => {
@@ -65,7 +89,9 @@ export const ScheduleView: React.FC = () => {
     setClassName('');
   };
 
-  const sortedSchedules = [...schedules].sort((a, b) =>
+  const expiredCount = schedules.filter((s) => isScheduleExpired(s)).length;
+  const visibleSchedules = showExpired ? schedules : schedules.filter((s) => !isScheduleExpired(s));
+  const sortedSchedules = [...visibleSchedules].sort((a, b) =>
     `${a.date}-${a.startPeriod}`.localeCompare(`${b.date}-${b.startPeriod}`)
   );
 
@@ -221,6 +247,20 @@ export const ScheduleView: React.FC = () => {
 
       {/* Bảng danh sách lịch */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
+        <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50/70 dark:bg-slate-950/50">
+          <span className="font-bold text-slate-700 dark:text-slate-200">
+            Đang hiển thị <strong className="text-brand-600">{sortedSchedules.length}</strong> ca còn hiệu lực
+          </span>
+          <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showExpired}
+              onChange={(e) => setShowExpired(e.target.checked)}
+              className="rounded accent-brand-600"
+            />
+            <span>Hiện lịch đã hết hạn ({expiredCount} ca)</span>
+          </label>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 font-bold">
