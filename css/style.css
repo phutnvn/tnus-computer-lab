@@ -586,6 +586,118 @@ html.dark .cmd-item-active {
   color: #ffffff !important;
 }
 
+/* ==========================================================================
+   APPLE HIG & LIQUID GLASS POLISH (THEO SKILL apple-design)
+   - Liquid Glass dùng cho tầng điều hướng & công cụ (Header, Spotlight, Breadcrumb)
+   - Content Layer dùng nền nhóm #F2F2F7 / #000000, thẻ nổi #FFFFFF / #1C1C1E,
+     bo góc đồng tâm, đường kẻ mảnh và chuyển động spring cubic-bezier(0.32, 0.72, 0, 1)
+   ========================================================================== */
+
+:root {
+  --apple-bg-grouped: #f2f2f7;
+  --apple-cell: #ffffff;
+  --apple-separator: rgba(60, 60, 67, 0.14);
+  --apple-glass-bg: rgba(255, 255, 255, 0.74);
+  --apple-glass-border: rgba(255, 255, 255, 0.65);
+  --apple-segment-track: rgba(118, 118, 128, 0.12);
+  --apple-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  background-color: var(--apple-bg-grouped) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Header: Lớp vật liệu Liquid Glass mờ sâu (macOS / iPadOS Toolbar) */
+header {
+  background: var(--apple-glass-bg) !important;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--apple-separator) !important;
+  box-shadow: inset 0 1px 0 var(--apple-glass-border), 0 1px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* Segmented Control chuẩn Apple trên Header */
+#header-backup-controls {
+  background: var(--apple-segment-track) !important;
+  border: 1px solid rgba(60, 60, 67, 0.1) !important;
+  border-radius: 10px !important;
+  padding: 2px !important;
+}
+#header-backup-controls button {
+  border-radius: 8px !important;
+  transition: background-color 0.2s var(--apple-ease), box-shadow 0.2s var(--apple-ease), color 0.15s ease;
+}
+#header-backup-controls button:hover {
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Breadcrumb dạng kính mờ thanh thoát */
+#main-breadcrumb-bar {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border: 1px solid rgba(60, 60, 67, 0.1) !important;
+  border-radius: 14px !important;
+}
+
+/* Thẻ KPI & Phòng máy theo chuẩn Grouped Inset Card + Spring Motion */
+.kpi-stat-card,
+.lab-monitor-card {
+  border-radius: 18px !important;
+  border-color: rgba(60, 60, 67, 0.1) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -4px rgba(15, 23, 42, 0.05);
+  transition: transform 0.32s var(--apple-ease), box-shadow 0.32s var(--apple-ease), border-color 0.22s ease !important;
+}
+.kpi-stat-card:hover,
+.lab-monitor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -10px rgba(18, 52, 90, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Command Palette (Ctrl + K) phong cách macOS Spotlight Liquid Glass */
+#global-command-palette {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#global-command-palette .cmd-dialog {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(60, 60, 67, 0.12);
+}
+
+/* Nút bấm phản hồi vật lý tinh tế khi nhấn (Apple tactile press) */
+header button:active,
+.nav-tab-link:active,
+.nav-admin-sublink:active {
+  transform: scale(0.97);
+}
+
+/* Dark Mode chuẩn Apple HIG (#000000 canvas, #1C1C1E elevated cells, Dark Liquid Glass) */
+html.dark body {
+  background-color: #000000 !important;
+}
+html.dark header {
+  background: rgba(28, 28, 30, 0.76) !important;
+  border-bottom-color: rgba(84, 84, 88, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html.dark #main-breadcrumb-bar,
+html.dark #app-main-footer > div,
+html.dark main .bg-white {
+  background-color: #1c1c1e !important;
+  border-color: rgba(84, 84, 88, 0.42) !important;
+}
+html.dark #global-command-palette .cmd-dialog {
+  background: rgba(28, 28, 30, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 /* Tôn trọng thiết lập giảm chuyển động của hệ điều hành (WCAG Accessibility) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -2,12 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Apple HIG & Liquid Glass Design Tokens (từ skill apple-design) */
+:root {
+  --apple-bg-grouped: #f2f2f7;
+  --apple-cell: #ffffff;
+  --apple-separator: rgba(60, 60, 67, 0.14);
+  --apple-glass-bg: rgba(255, 255, 255, 0.74);
+  --apple-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html.dark {
+  --apple-bg-grouped: #000000;
+  --apple-cell: #1c1c1e;
+  --apple-separator: rgba(84, 84, 88, 0.45);
+  --apple-glass-bg: rgba(28, 28, 30, 0.74);
+}
+
 @layer base {
   html,
   body,
   #root {
     height: 100%;
     overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--apple-bg-grouped);
   }
 
   .tabular-nums {
@@ -18,9 +41,27 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #1976d2;
+    outline: 2px solid #007aff;
     outline-offset: 2px;
   }
+}
+
+/* Hiệu ứng kính Liquid Glass cho thanh điều khiển & HUD nổi trong 3D */
+.backdrop-blur-md {
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+
+header {
+  background: var(--apple-glass-bg) !important;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-color: var(--apple-separator) !important;
+}
+
+button:active {
+  transform: scale(0.98);
+  transition: transform 0.12s var(--apple-ease);
 }
 
 ::-webkit-scrollbar {
@@ -31,11 +72,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(142, 142, 147, 0.45);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.7);
+  background: rgba(142, 142, 147, 0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {
