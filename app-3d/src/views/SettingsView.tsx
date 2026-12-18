@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { Settings, Download, Upload, RotateCcw, Trash2, CheckCircle2 } from 'lucide-react';
+import { Settings, Download, Upload, RotateCcw, Trash2, CheckCircle2, Cloud, RefreshCw } from 'lucide-react';
 import { useLabStore } from '../store/useLabStore';
+import { pushBatchComputersToCloud, testSupabaseConnection } from '../lib/supabaseClient';
 
 export const SettingsView: React.FC = () => {
+  const computers = useLabStore((s) => s.computers);
   const simConfig = useLabStore((s) => s.simConfig);
   const setSimConfig = useLabStore((s) => s.setSimConfig);
   const darkMode = useLabStore((s) => s.darkMode);
   const toggleDarkMode = useLabStore((s) => s.toggleDarkMode);
+  const syncFromSupabaseCloud = useLabStore((s) => s.syncFromSupabaseCloud);
   const exportStateJson = useLabStore((s) => s.exportStateJson);
   const importStateJson = useLabStore((s) => s.importStateJson);
   const loadSimulatedSeedData = useLabStore((s) => s.loadSimulatedSeedData);
@@ -14,6 +17,32 @@ export const SettingsView: React.FC = () => {
   const resetToRealBaseline = useLabStore((s) => s.resetToRealBaseline);
 
   const [notice, setNotice] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  const handlePullSupabase = async () => {
+    setSyncing(true);
+    const res = await syncFromSupabaseCloud();
+    setNotice(res.message);
+    setSyncing(false);
+  };
+
+  const handlePushSupabase = async () => {
+    setSyncing(true);
+    const res = await pushBatchComputersToCloud(computers);
+    setNotice(
+      res.ok
+        ? `Đã đẩy đồng bộ thành công ${res.count} máy tính lên Supabase Postgres.`
+        : 'Không thể đẩy dữ liệu lên Supabase. Vui lòng kiểm tra kết nối mạng.'
+    );
+    setSyncing(false);
+  };
+
+  const handleCheckSupabase = async () => {
+    setSyncing(true);
+    const res = await testSupabaseConnection();
+    setNotice(res.message);
+    setSyncing(false);
+  };
 
   const handleExportJson = () => {
     const blob = new Blob([exportStateJson()], { type: 'application/json;charset=utf-8' });
@@ -81,6 +110,45 @@ export const SettingsView: React.FC = () => {
               className="w-4 h-4 accent-brand-600"
             />
           </label>
+        </div>
+
+        {/* Kết nối & Đồng bộ Supabase Cloud Postgres */}
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <Cloud className="w-4 h-4 text-emerald-600" />
+              <span>Đồng bộ Cơ sở dữ liệu Supabase Cloud (Postgres 17 + RLS)</span>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">
+              Trực tuyến
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              disabled={syncing}
+              onClick={handleCheckSupabase}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold transition"
+            >
+              <Cloud className="w-3.5 h-3.5" />
+              <span>Kiểm tra kết nối</span>
+            </button>
+            <button
+              disabled={syncing}
+              onClick={handlePullSupabase}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-700 border border-blue-200 font-bold transition"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+              <span>Tải từ Supabase</span>
+            </button>
+            <button
+              disabled={syncing}
+              onClick={handlePushSupabase}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-bold transition"
+            >
+              <Upload className="w-3.5 h-3.5 text-brand-600" />
+              <span>Đẩy 104 máy lên Supabase</span>
+            </button>
+          </div>
         </div>
 
         {/* Sao lưu & Tách biệt dữ liệu thật / giả lập */}

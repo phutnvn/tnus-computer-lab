@@ -52,10 +52,16 @@ export const App: React.FC = () => {
   const selectComputer = useLabStore((s) => s.selectComputer);
   const darkMode = useLabStore((s) => s.darkMode);
   const toggleDarkMode = useLabStore((s) => s.toggleDarkMode);
+  const syncFromSupabaseCloud = useLabStore((s) => s.syncFromSupabaseCloud);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  // Tự động đồng bộ trạng thái thực tế từ Supabase Cloud khi mở ứng dụng (giữ fallback offline)
+  useEffect(() => {
+    void syncFromSupabaseCloud();
+  }, [syncFromSupabaseCloud]);
 
   // Đọc tham số URL (?room=PM1..PM4, ?comp=PM1-PC001) & nhận lệnh postMessage từ ứng dụng chính
   useEffect(() => {

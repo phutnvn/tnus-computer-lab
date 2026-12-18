@@ -20,6 +20,13 @@ import {
 } from '../data/types';
 import { createInitialRealComputers, REAL_ROOMS, REAL_SCHEDULES } from '../data/realData';
 import { SEED_SIMULATED_INCIDENTS, SEED_SIMULATED_MAINTENANCE } from '../data/seedSimulation';
+import {
+  deleteIncidentFromCloud,
+  pullCloudSnapshot,
+  pushComputerToCloud,
+  pushIncidentToCloud,
+  pushMaintenanceToCloud,
+} from '../lib/supabaseClient';
 
 export interface UsageLogPoint {
   hour: number;
@@ -107,7 +114,8 @@ interface LabStoreState {
   clearCoordinatorMessages: () => void;
   setRoomOperationalStatus: (roomId: RoomId, targetStatus: 'available' | 'off') => number;
 
-  // Persistence Export / Import / Reset
+  // Persistence Export / Import / Reset / Supabase Cloud Sync
+  syncFromSupabaseCloud: () => Promise<{ ok: boolean; message: string }>;
   exportStateJson: () => string;
   importStateJson: (jsonText: string) => { ok: boolean; message: string };
   resetToRealBaseline: () => void;
@@ -235,7 +243,8 @@ export const useLabStore = create<LabStoreState>()(
       selectComputer: (computerId) => set({ selectedComputerId: computerId }),
       toggleDarkMode: () => set((s) => ({ darkMode: !s.darkMode })),
 
-      updateComputerInventory: (computerId, patch) =>
+      updateComputerInventory: (computerId, patch) => {
+        let updatedComp: Computer | null = null;
         set((state) => {
           const nowStr = formatSimTime(state.simConfig.simDate, state.simConfig.simMinutes);
           return {
@@ -251,7 +260,7 @@ export const useLabStore = create<LabStoreState>()(
               if (nextInventoried && nextStatus === 'uninventoried' && !patch.status) {
                 nextStatus = 'available';
               }
-              return {
+              updatedComp = {
                 ...c,
                 ...patch,
                 inventoried: nextInventoried,
@@ -267,9 +276,12 @@ export const useLabStore = create<LabStoreState>()(
                   ...c.history.slice(0, 19),
                 ],
               };
+              return updatedComp;
             }),
           };
-        }),
+        });
+        if (updatedComp) void pushComputerToCloud(updatedComp);
+      },
 
       addComputerTodo: (computerId, todo) =>
         set((state) => ({
@@ -350,7 +362,8 @@ export const useLabStore = create<LabStoreState>()(
         description,
         severity = 'medium',
         dataSource = 'real',
-      }) =>
+      }) => {
+        let createdInc: Incident | null = null;
         set((state) => {
           const nowStr = formatSimTime(state.simConfig.simDate, state.simConfig.simMinutes);
           const id = `INC-${Date.now().toString(36).toUpperCase().slice(-5)}`;
@@ -368,6 +381,7 @@ export const useLabStore = create<LabStoreState>()(
             assignee: 'ThS. Trịnh Minh Phú',
             dataSource,
           };
+          createdInc = newInc;
           return {
             incidents: [newInc, ...state.incidents],
             computers: state.computers.map((c) =>
@@ -389,7 +403,9 @@ export const useLabStore = create<LabStoreState>()(
                 : c
             ),
           };
-        }),
+        });
+        if (createdInc) void pushIncidentToCloud(createdInc);
+      },
 
       moveIncidentKanban: (incidentId, stage) =>
         set((state) => {
@@ -457,18 +473,23 @@ export const useLabStore = create<LabStoreState>()(
           };
         }),
 
-      deleteIncident: (incidentId) =>
+      deleteIncident: (incidentId) => {
         set((state) => ({
           incidents: state.incidents.filter((i) => i.id !== incidentId),
-        })),
+        }));
+        void deleteIncidentFromCloud(incidentId);
+      },
 
-      addMaintenanceTask: (task) =>
+      addMaintenanceTask: (task) => {
+        const created: MaintenanceTask = {
+          ...task,
+          id: `MNT-${Date.now().toString(36).toUpperCase().slice(-5)}`,
+        };
         set((state) => ({
-          maintenanceTasks: [
-            { ...task, id: `MNT-${Date.now().toString(36).toUpperCase().slice(-5)}` },
-            ...state.maintenanceTasks,
-          ],
-        })),
+          maintenanceTasks: [created, ...state.maintenanceTasks],
+        }));
+        void pushMaintenanceToCloud(created);
+      },
 
       updateMaintenanceStatus: (id, status) =>
         set((state) => ({
@@ -685,6 +706,44 @@ export const useLabStore = create<LabStoreState>()(
           return { computers: nextComputers };
         });
         return changed;
+      },
+
+      syncFromSupabaseCloud: async () => {
+        const res = await pullCloudSnapshot();
+        if (!res.ok) {
+          return { ok: false, message: `Không thể đồng bộ Supabase: ${res.error || 'Lỗi kết nối'}` };
+        }
+        set((state) => {
+          const byId = new Map((res.computers || []).map((c) => [c.id, c]));
+          const mergedComputers = state.computers.map((c) => {
+            const cloud = byId.get(c.id);
+            if (!cloud) return c;
+            return {
+              ...c,
+              cpu: cloud.cpu ?? c.cpu,
+              ram: cloud.ram ?? c.ram,
+              storage: cloud.storage ?? c.storage,
+              serialNumber: cloud.serialNumber ?? c.serialNumber,
+              purchaseDate: cloud.purchaseDate ?? c.purchaseDate,
+              conditionNote: cloud.conditionNote ?? c.conditionNote,
+              inventoried: cloud.inventoried ?? c.inventoried,
+              status: cloud.status ?? c.status,
+              todos: cloud.todos && cloud.todos.length > 0 ? cloud.todos : c.todos,
+            };
+          });
+          return {
+            computers: mergedComputers,
+            incidents: res.incidents && res.incidents.length > 0 ? res.incidents : state.incidents,
+            maintenanceTasks:
+              res.maintenanceTasks && res.maintenanceTasks.length > 0
+                ? res.maintenanceTasks
+                : state.maintenanceTasks,
+          };
+        });
+        return {
+          ok: true,
+          message: `Đã đồng bộ thành công ${res.computers?.length || 0} máy tính từ Supabase Cloud.`,
+        };
       },
 
       exportStateJson: () => {
