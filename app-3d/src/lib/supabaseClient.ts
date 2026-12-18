@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { createClient } from '@supabase/supabase-js';
 import { Computer, Incident, MaintenanceTask } from '../data/types';
 
