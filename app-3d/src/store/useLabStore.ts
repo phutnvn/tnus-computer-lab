@@ -223,8 +223,8 @@ export const useLabStore = create<LabStoreState>()(
       simConfig: {
         playing: false,
         speed: 1,
-        simDate: '2026-12-14',
-        simMinutes: 8 * 60 + 15, // 08:15 sáng
+        simDate: '2026-12-18',
+        simMinutes: 13 * 60 + 30, // 13:30 chiều
         incidentProbability: 0.05,
         autoCreateTicket: true,
       },
@@ -738,7 +738,7 @@ export const useLabStore = create<LabStoreState>()(
         }),
     }),
     {
-      name: 'tnus-lab-3d-prod-v2',
+      name: 'tnus-lab-3d-prod-v3',
       partialize: (state) => ({
         darkMode: state.darkMode,
         activeRoomId: state.activeRoomId,

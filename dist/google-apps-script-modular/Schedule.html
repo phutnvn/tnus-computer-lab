@@ -158,10 +158,16 @@ class ScheduleManager {
     this.autoCheckInterval = null;
   }
 
-  // Trích xuất ngày kết thúc đợt thực hành từ ghi chú (VD: "Thời gian: 05/10/2026-13/12/2026" -> "2026-12-13")
-  parseCourseEndDate(note) {
-    if (!note) return null;
-    const m = String(note).match(/(\d{2})\/(\d{2})\/(\d{4})\s*[-–]\s*(\d{2})\/(\d{2})\/(\d{4})/);
+  // Trích xuất ngày kết thúc đợt thực hành từ trường courseEndDate hoặc ghi chú ("Thời gian: DD/MM/YYYY-DD/MM/YYYY" -> "YYYY-MM-DD")
+  parseCourseEndDate(schOrNote) {
+    if (!schOrNote) return null;
+    if (typeof schOrNote === 'object') {
+      if (schOrNote.courseEndDate && /^\d{4}-\d{2}-\d{2}$/.test(String(schOrNote.courseEndDate).trim())) {
+        return String(schOrNote.courseEndDate).trim();
+      }
+      schOrNote = schOrNote.note || '';
+    }
+    const m = String(schOrNote).match(/(\d{2})\/(\d{2})\/(\d{4})\s*[-–]\s*(\d{2})\/(\d{2})\/(\d{4})/);
     if (!m) return null;
     return `${m[6]}-${m[5]}-${m[4]}`;
   }
@@ -180,15 +186,24 @@ class ScheduleManager {
     return '23:59';
   }
 
-  // Kiểm tra tự động xem ca thực hành / ca thi đã hết thời gian hiệu lực chưa
+  // Kiểm tra tự động xem ca thực hành / ca thi đã hết thời gian hiệu lực hoặc học phần đã kết thúc chưa
   isScheduleExpired(sch) {
     if (!sch) return true;
     const todayStr = this.getTodayDateStr();
     const isExam = sch.type === 'Thi kết thúc học phần' || String(sch.id || '').startsWith('EXAM-');
 
-    // 1. Kiểm tra ngày kết thúc đợt thực hành trong ghi chú (áp dụng cho lịch thực hành chính khóa)
     if (!isExam) {
-      const courseEndDate = this.parseCourseEndDate(sch.note);
+      // 1A. Kiểm tra danh sách học phần đã kết thúc (đánh dấu thủ công hoặc tự động)
+      const completedCourses = (window.appState && Array.isArray(window.appState.completedCourses))
+        ? window.appState.completedCourses
+        : [];
+      const subjNorm = String(sch.subject || '').trim().toLowerCase();
+      if (subjNorm && completedCourses.some(c => String(c).trim().toLowerCase() === subjNorm)) {
+        return true;
+      }
+
+      // 1B. Kiểm tra ngày kết thúc đợt thực hành (courseEndDate hoặc ghi chú)
+      const courseEndDate = this.parseCourseEndDate(sch);
       if (courseEndDate) {
         if (todayStr > courseEndDate) return true;
         if (sch.date && sch.date > courseEndDate) return true;
@@ -207,6 +222,106 @@ class ScheduleManager {
     }
 
     return false;
+  }
+
+  // Quản lý vòng đời tự động kết thúc học phần thực hành (Admin / Quản lý PM)
+  openCourseLifecycleModal() {
+    const all = (window.appState && window.appState.schedules) ? window.appState.schedules : [];
+    const todayStr = this.getTodayDateStr();
+    const completedSet = new Set(
+      ((window.appState && window.appState.completedCourses) || []).map(c => String(c).trim().toLowerCase())
+    );
+
+    const courseMap = new Map();
+    all.forEach(s => {
+      const isExam = s.type === 'Thi kết thúc học phần' || String(s.id || '').startsWith('EXAM-');
+      if (isExam) return;
+      const subj = String(s.subject || 'Chưa đặt tên').trim();
+      const endDate = this.parseCourseEndDate(s) || '';
+      if (!courseMap.has(subj)) {
+        courseMap.set(subj, { subject: subj, endDate, total: 0, active: 0 });
+      }
+      const entry = courseMap.get(subj);
+      entry.total++;
+      if (endDate && (!entry.endDate || endDate > entry.endDate)) entry.endDate = endDate;
+      if (!this.isScheduleExpired(s)) entry.active++;
+    });
+
+    const courses = Array.from(courseMap.values()).sort((a, b) => b.active - a.active || a.subject.localeCompare(b.subject));
+    const rowsHtml = courses.length === 0
+      ? '<div class="p-4 text-center text-slate-500 text-xs">Hiện không còn học phần thực hành nào đang chạy — tất cả đã kết thúc hoặc chuyển sang Lịch thi.</div>'
+      : courses.map((c, idx) => {
+          const isManualDone = completedSet.has(c.subject.toLowerCase());
+          const isAutoEnded = Boolean(c.endDate && todayStr > c.endDate);
+          const isEnded = isManualDone || isAutoEnded || c.active === 0;
+          const badge = isManualDone
+            ? '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Đã đóng thủ công</span>'
+            : isAutoEnded
+              ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Tự động hết hạn</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Đang thực hành</span>';
+          const safeSubj = c.subject.replace(/'/g, "\\'");
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-slate-800 flex items-center gap-2 flex-wrap">
+                  <span>${c.subject}</span>
+                  ${badge}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  Tổng: <strong>${c.total}</strong> ca • Đang hiển thị: <strong class="text-blue-700">${c.active}</strong> ca
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="date" id="course-end-${idx}" value="${c.endDate}" onchange="window.scheduleManager.updateCourseEndDate('${safeSubj}', this.value)" class="p-1 text-[11px] border border-slate-300 rounded-lg font-mono" title="Ngày tự động kết thúc học phần">
+                <button type="button" onclick="window.scheduleManager.toggleCourseCompleted('${safeSubj}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isEnded && isManualDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-600 hover:text-white' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white'}">
+                  ${isManualDone ? 'Mở lại' : 'Kết thúc ngay'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+    Swal.fire({
+      title: '<span class="text-base font-extrabold text-[#12345A]">Cơ Chế Tự Động Kết Thúc Học Phần Thực Hành</span>',
+      html: `
+        <div class="text-left text-xs text-slate-600 mb-3 bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+          <strong>Cơ chế tự động:</strong> Mỗi học phần có <em>Ngày kết thúc thực hành</em> sẽ tự động ẩn khỏi cổng <strong>Lịch Thi - Thực hành</strong> khi hết hạn (hoặc bấm <strong>Kết thúc ngay</strong> để ẩn tức thì). Lịch thi cuối kỳ luôn được giữ nguyên theo ngày thi.
+        </div>
+        <div class="space-y-2 max-h-80 overflow-y-auto pr-1">${rowsHtml}</div>
+      `,
+      width: '680px',
+      showConfirmButton: true,
+      confirmButtonText: 'Đóng',
+      confirmButtonColor: '#1976D2'
+    });
+  }
+
+  toggleCourseCompleted(subject) {
+    if (!subject) return;
+    if (!Array.isArray(window.appState.completedCourses)) window.appState.completedCourses = [];
+    const norm = String(subject).trim().toLowerCase();
+    const idx = window.appState.completedCourses.findIndex(c => String(c).trim().toLowerCase() === norm);
+    if (idx >= 0) {
+      window.appState.completedCourses.splice(idx, 1);
+    } else {
+      window.appState.completedCourses.push(String(subject).trim());
+    }
+    if (typeof window.saveState === 'function') window.saveState();
+    this.toggleShowExpired(this.showExpired);
+    this.openCourseLifecycleModal();
+  }
+
+  updateCourseEndDate(subject, endDateISO) {
+    if (!subject || !endDateISO) return;
+    const norm = String(subject).trim().toLowerCase();
+    (window.appState.schedules || []).forEach(s => {
+      const isExam = s.type === 'Thi kết thúc học phần' || String(s.id || '').startsWith('EXAM-');
+      if (!isExam && String(s.subject || '').trim().toLowerCase() === norm) {
+        s.courseEndDate = endDateISO;
+      }
+    });
+    if (typeof window.saveState === 'function') window.saveState();
+    this.toggleShowExpired(this.showExpired);
   }
 
   // Lấy tập lịch hiển thị trên cổng Lịch Thi - Thực hành (mặc định tự động ẩn lịch đã hết hạn)
@@ -1065,6 +1180,14 @@ class ScheduleManager {
               </button>
 
               <input type="file" id="input-import-schedule" accept=".xlsx, .xls, .csv" class="hidden">` : ''}
+
+              <!-- Quản lý tự động kết thúc học phần -->
+              <button id="btn-course-lifecycle" onclick="window.scheduleManager.openCourseLifecycleModal()"
+                class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow-xs"
+                title="Thiết lập ngày tự động kết thúc hoặc đóng nhanh học phần thực hành">
+                <i class="fa-solid fa-calendar-xmark text-amber-600"></i>
+                <span>Kết thúc Học phần</span>
+              </button>
 
               <!-- Xuất Excel -->
               <button id="btn-export-schedule" onclick="window.scheduleManager.exportScheduleToExcel()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow-xs">
