@@ -206,8 +206,13 @@ async function main() {
     return;
   }
 
-  if (!cfg.chatId) {
-    console.error('❌ Thiếu TELEGRAM_CHAT_ID. Chạy kèm --get-chat-id để lấy tự động.');
+  const chatIds = String(cfg.chatId || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (chatIds.length === 0) {
+    console.error('❌ Thiếu TELEGRAM_CHAT_ID. Chạy kèm --get-chat-id hoặc nhắn /start tới @tnus_lab_schedule_bot.');
     process.exit(1);
   }
 
@@ -224,9 +229,13 @@ async function main() {
   const items = loadSchedulesForDate(targetDate);
   const messages = buildTelegramMessages(targetDate, items);
 
-  for (let i = 0; i < messages.length; i++) {
-    const sent = await sendTelegramMessage(cfg.token, cfg.chatId, messages[i]);
-    console.log(`✅ Đã gửi phần ${i + 1}/${messages.length} tới Telegram (message_id=${sent.message_id}) cho ngày ${targetDate} (${items.length} ca).`);
+  for (const chatId of chatIds) {
+    for (let i = 0; i < messages.length; i++) {
+      const sent = await sendTelegramMessage(cfg.token, chatId, messages[i]);
+      console.log(
+        `✅ Đã gửi phần ${i + 1}/${messages.length} tới Chat ID ${chatId} (message_id=${sent.message_id}) cho ngày ${targetDate} (${items.length} ca).`
+      );
+    }
   }
 }
 
