@@ -35,6 +35,7 @@ const server = http.createServer((req, res) => {
   // Chuẩn hóa đường dẫn URL
   let parsedUrl = req.url.split('?')[0].split('#')[0];
   if (parsedUrl === '/') parsedUrl = '/index.html';
+  else if (parsedUrl.endsWith('/')) parsedUrl += 'index.html';
 
   // Chống Directory Traversal
   const safeSuffix = path.normalize(parsedUrl).replace(/^(\.\.[\/\\])+/, '');

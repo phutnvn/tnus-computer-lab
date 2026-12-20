@@ -902,9 +902,9 @@ window.switchTab = function(targetTab) {
 window.get3DLabBaseUrl = function() {
   const href = (typeof window !== 'undefined' && window.location) ? window.location.href : '';
   if (/script\.google|googleusercontent|file:/i.test(href)) {
-    return 'https://phutnvn.github.io/tnus-computer-lab/3d/';
+    return 'https://phutnvn.github.io/tnus-computer-lab/3d/index.html';
   }
-  return './3d/';
+  return './3d/index.html';
 };
 
 window.ensure3DLabIframe = function(roomId, computerId) {
