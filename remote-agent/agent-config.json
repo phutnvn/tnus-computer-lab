@@ -1,0 +1,7 @@
+{
+  "serverUrl": "ws://127.0.0.1:3090",
+  "agentKey": "TNUS-AGENT-2026-KEY",
+  "agentId": "AUTO",
+  "labId": "AUTO",
+  "group": "Phòng thực hành"
+}

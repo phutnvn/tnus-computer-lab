@@ -324,6 +324,7 @@
       state.liveAgents.clear();
       (msg.agents || []).forEach((a) => state.liveAgents.set(a.id, a));
       rebuildMachinesList();
+      renderRoomQuickTabs();
       renderKPIs();
       renderFleet();
     } else if (msg.type === 'agent_telemetry' && msg.agentId) {
@@ -350,6 +351,10 @@
         if (sess.terminalLines.length > 40) sess.terminalLines = sess.terminalLines.slice(-40);
         if (state.activeSessionId === msg.agentId) drawSingleSessionCanvas();
       }
+    } else if (msg.type === 'room_action_ack') {
+      showToast(`Đã gửi lệnh "${msg.action}" tới ${msg.room} (${msg.delivered} máy nhận thực tế)!`, 'success');
+    } else if (msg.type === 'action_result' && msg.action === 'wol') {
+      showToast(msg.ok ? `Đã phát gói Wake-on-LAN tới ${msg.target}` : `Lỗi WOL ${msg.target}`, msg.ok ? 'success' : 'warning');
     } else if (msg.type === 'error' && msg.message) {
       showToast(msg.message, 'warning');
     }
@@ -458,6 +463,37 @@
 
       <!-- KPI STRIP -->
       <div id="rc-kpi-strip" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- THANH CHỌN NHANH 4 PHÒNG MÁY (104 MÁY) & ĐIỀU KHIỂN HÀNG LOẠT CẢ PHÒNG -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs space-y-3">
+        <div id="rc-room-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-slate-600">
+            <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-[#1976D2] font-extrabold text-[11px]" id="rc-batch-scope-label">Phạm vi: Toàn bộ 4 phòng</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Thao tác đồng loạt cho tất cả máy thuộc phòng đang chọn</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="window.remoteControlManager.runRoomBatchAction('wol')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer" title="Gửi Magic Packet bật máy hàng loạt (Wake-on-LAN)">
+              <i class="fa-solid fa-bolt mr-1"></i>Bật máy (WOL)
+            </button>
+            <button onclick="window.remoteControlManager.runRoomBatchAction('open_url')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold transition cursor-pointer" title="Đẩy đường dẫn thi trực tuyến / bài giảng mở đồng loạt trên cả phòng">
+              <i class="fa-solid fa-globe mr-1"></i>Mở link thi cả phòng
+            </button>
+            <button onclick="window.remoteControlManager.runRoomBatchAction('notify')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition cursor-pointer" title="Gửi thông báo nổi tới toàn bộ màn hình trong phòng">
+              <i class="fa-solid fa-bullhorn mr-1"></i>Thông báo
+            </button>
+            <button onclick="window.remoteControlManager.runRoomBatchAction('lock')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer" title="Khóa màn hình toàn bộ phòng máy">
+              <i class="fa-solid fa-lock mr-1"></i>Khóa cả phòng
+            </button>
+            <button onclick="window.remoteControlManager.runRoomBatchAction('restart')" class="px-2.5 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-[11px] font-bold transition cursor-pointer" title="Khởi động lại toàn bộ phòng máy (đếm ngược 15 giây)">
+              <i class="fa-solid fa-rotate-right mr-1"></i>Khởi động lại
+            </button>
+            <button onclick="window.remoteControlManager.runRoomBatchAction('shutdown')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition cursor-pointer" title="Tắt toàn bộ máy tính cuối buổi thực hành">
+              <i class="fa-solid fa-power-off mr-1"></i>Tắt máy
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- REMOTE DESKTOP MULTI-SESSION CONSOLE (HIỂN THỊ KHI CÓ PHIÊN ĐANG MỞ) -->
       <div id="rc-console-wrapper" class="hidden bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden text-white">
@@ -577,6 +613,7 @@
 
     bindCanvasEvents();
     populateRoomFilterOptions();
+    renderRoomQuickTabs();
     updateRelayBadgeUI();
     renderKPIs();
     renderFleet();
@@ -594,6 +631,131 @@
       el.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-100 border border-sky-300/30';
       el.innerHTML = `<i class="fa-solid fa-circle text-[7px] mr-1 text-sky-300"></i> Chế độ Mô phỏng LAN Tương tác (Sẵn sàng nối Relay)`;
     }
+  }
+
+  function renderRoomQuickTabs() {
+    const el = document.getElementById('rc-room-tabs');
+    const lbl = document.getElementById('rc-batch-scope-label');
+    if (!el) return;
+
+    const tabs = [
+      { id: 'ALL', label: 'Tất cả máy', sub: '' },
+      { id: 'PM1', label: 'PM1 (A1-503)', sub: '30 máy' },
+      { id: 'PM2', label: 'PM2 (A1-504)', sub: '26 máy' },
+      { id: 'PM3', label: 'PM3 (A1-505)', sub: '24 máy' },
+      { id: 'PM4', label: 'PM4 (A1-506)', sub: '24 máy' }
+    ];
+
+    const activeRoom = state.filters.room || 'ALL';
+    el.innerHTML = tabs.map((tb) => {
+      const list = tb.id === 'ALL' ? state.machines : state.machines.filter((m) => m.room === tb.id);
+      const onlineCnt = list.filter((m) => m.online).length;
+      const liveCnt = list.filter((m) => m.liveAgent).length;
+      const isAct = activeRoom === tb.id;
+      return `
+        <button onclick="window.remoteControlManager.selectRoomTab('${tb.id}')" class="px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer border ${isAct ? 'bg-[#12345A] text-white border-[#12345A] shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+          <span>${tb.label}</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono ${isAct ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${onlineCnt}/${list.length}</span>
+          ${liveCnt > 0 ? `<span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold bg-emerald-500 text-white">${liveCnt} LIVE</span>` : ''}
+        </button>
+      `;
+    }).join('');
+
+    if (lbl) {
+      const scopeMachines = activeRoom === 'ALL' ? state.machines : state.machines.filter((m) => m.room === activeRoom);
+      lbl.textContent = activeRoom === 'ALL'
+        ? `Phạm vi: Toàn bộ hệ thống (${scopeMachines.length} máy)`
+        : `Phạm vi: Phòng ${activeRoom} (${scopeMachines.length} máy)`;
+    }
+  }
+
+  async function runRoomBatchAction(action) {
+    if (typeof Swal === 'undefined') return;
+    const room = state.filters.room || 'ALL';
+    const targets = room === 'ALL' ? state.machines : state.machines.filter((m) => m.room === room);
+    const scopeName = room === 'ALL' ? `toàn bộ ${targets.length} máy` : `phòng ${room} (${targets.length} máy)`;
+
+    let payload = '';
+    if (action === 'open_url') {
+      const { value: url } = await Swal.fire({
+        title: `Mở đường dẫn đồng loạt cho ${scopeName}`,
+        input: 'url',
+        inputPlaceholder: 'https://thi.tnus.edu.vn hoặc link bài giảng...',
+        inputValue: 'https://phutnvn.github.io/tnus-computer-lab/',
+        showCancelButton: true,
+        confirmButtonText: 'Mở ngay trên cả phòng',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: '#1976D2'
+      });
+      if (!url) return;
+      payload = url;
+    } else if (action === 'notify') {
+      const { value: msg } = await Swal.fire({
+        title: `Gửi thông báo tới ${scopeName}`,
+        input: 'text',
+        inputValue: 'Các em sinh viên chuẩn bị nộp bài và kiểm tra lại kết nối mạng!',
+        showCancelButton: true,
+        confirmButtonText: 'Phát thông báo',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: '#1976D2'
+      });
+      if (!msg) return;
+      payload = msg;
+    } else if (action === 'restart' || action === 'shutdown' || action === 'lock' || action === 'wol') {
+      const labels = {
+        wol: 'Bật nguồn hàng loạt (Wake-on-LAN)',
+        lock: 'Khóa màn hình toàn bộ',
+        restart: 'Khởi động lại (đếm ngược 15 giây)',
+        shutdown: 'Tắt nguồn toàn bộ (đếm ngược 15 giây)'
+      };
+      const confirm = await Swal.fire({
+        icon: action === 'shutdown' || action === 'restart' ? 'warning' : 'question',
+        title: `${labels[action]}`,
+        text: `Xác nhận thực thi lệnh cho ${scopeName}?`,
+        showCancelButton: true,
+        confirmButtonText: 'Thực thi ngay',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: action === 'shutdown' ? '#e11d48' : '#1976D2'
+      });
+      if (!confirm.isConfirmed) return;
+    }
+
+    const macs = targets.map((m) => m.mac).filter(Boolean);
+    const sentViaRelay = sendRelay({ type: 'room_action', room, action, payload, macs });
+
+    // Cập nhật trạng thái mô phỏng ngay cho các phiên đang mở trong phòng
+    targets.forEach((m) => {
+      const sess = state.sessions.get(m.id);
+      if (sess) {
+        if (action === 'lock') sess.locked = true;
+        else if (action === 'open_url') sess.terminalLines.push(`[Room Broadcast] Mở trình duyệt: ${payload}`);
+        else if (action === 'notify') sess.terminalLines.push(`[Thông báo cả phòng]: "${payload}"`);
+        else if (action === 'restart') sess.terminalLines.push('[Room Broadcast] Lệnh khởi động lại sau 15 giây...');
+        else if (action === 'shutdown') sess.terminalLines.push('[Room Broadcast] Lệnh tắt máy sau 15 giây...');
+      }
+    });
+    if (state.sessions.size > 0) drawSingleSessionCanvas();
+
+    addAudit(`ROOM_${action.toUpperCase()}`, room === 'ALL' ? 'ALL (4 Phòng)' : room, payload || `${targets.length} máy (${sentViaRelay ? 'Relay Live' : 'Mô phỏng'})`);
+    if (!sentViaRelay) {
+      showToast(`Đã phát lệnh "${action}" tới ${scopeName} (Chế độ Mô phỏng — Bật Relay Server để thực thi trên máy thật)`, 'info');
+    }
+  }
+
+  function downloadAgentConfigJson() {
+    const cfg = {
+      serverUrl: state.relayUrl,
+      agentKey: 'TNUS-AGENT-2026-KEY',
+      agentId: 'AUTO',
+      labId: 'AUTO',
+      group: 'Phòng thực hành'
+    };
+    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'agent-config.json';
+    a.click();
+    showToast('Đã tải tệp agent-config.json (chép vào thư mục remote-agent để cài 104 máy)!', 'success');
   }
 
   function populateRoomFilterOptions() {
@@ -1634,11 +1796,15 @@
             </div>
           </div>
           <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5 text-[11px] text-slate-700">
-            <div class="font-extrabold text-[#12345A]"><i class="fa-solid fa-terminal mr-1 text-[#1976D2]"></i> Hướng dẫn triển khai thực tế trong mạng LAN / Internet:</div>
-            <p>1. Trên máy chủ quản trị: chạy <code>Chay_Remote_Server.bat</code> (hoặc <code>node remote-agent/remote-relay-server.js</code>).</p>
-            <p>2. Trên máy trạm phòng máy (PM1–PM4): chạy <code>Chay_Remote_Agent.bat</code> hoặc:</p>
-            <pre class="bg-slate-900 text-emerald-300 p-2 rounded-lg overflow-x-auto font-mono text-[10.5px]">node remote-agent/tnus-remote-agent.js --server ws://&lt;IP_MAY_CHU&gt;:3090 --id PM1-001 --lab PM1</pre>
-            <p>3. Để điều khiển qua <strong>Internet</strong>: trỏ Cloudflare Tunnel / Nginx Reverse Proxy TLS (<code>wss://remote.tnus-lab.vn</code>) vào cổng <code>3090</code>.</p>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-[#12345A]"><i class="fa-solid fa-server mr-1 text-[#1976D2]"></i> Triển khai thực tế cho 4 phòng (104 máy):</span>
+              <button type="button" onclick="window.remoteControlManager.downloadAgentConfigJson()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10.5px] cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i>Tải agent-config.json
+              </button>
+            </div>
+            <p>1. Trên máy chủ quản trị: chạy <code>Chay_Remote_Server.bat</code> (mở cổng Firewall TCP <code>3090</code> &amp; UDP <code>3091</code>).</p>
+            <p>2. Tải tệp <code>agent-config.json</code> đè vào thư mục <code>remote-agent/</code> rồi chép qua USB/LAN lên 104 máy và chạy <strong><code>Cai_Dat_Agent_104_May.bat</code></strong> (tự khởi chạy ngầm cùng Windows &amp; tự nhận diện PM1–PM4).</p>
+            <p>3. Để điều khiển từ nhà qua <strong>Internet</strong>: chạy <code>cloudflared tunnel --url http://localhost:3090</code> và dán URL <code>wss://...</code> vào ô trên.</p>
           </div>
         </div>
       `,
@@ -1682,8 +1848,20 @@
 
     setFilter(key, val) {
       state.filters[key] = val;
+      if (key === 'room') renderRoomQuickTabs();
       renderFleet();
     },
+
+    selectRoomTab(roomId) {
+      state.filters.room = roomId;
+      const sel = document.getElementById('rc-filter-room');
+      if (sel) sel.value = roomId;
+      renderRoomQuickTabs();
+      renderFleet();
+    },
+
+    runRoomBatchAction,
+    downloadAgentConfigJson,
 
     setListViewMode(mode) {
       state.listViewMode = mode;

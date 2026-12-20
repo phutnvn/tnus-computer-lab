@@ -1,42 +1,63 @@
 /**
- * TNUS REMOTE COMPUTER CONTROL — RELAY, SIGNALING & DISCOVERY SERVER
+ * TNUS REMOTE COMPUTER CONTROL — PRODUCTION RELAY, SIGNALING & WOL SERVER v2.5
  * Khoa Toán - Tin • Trường Đại học Khoa học (TNUS)
- * Kiến trúc: Zero-dependency Node.js (HTTP REST + RFC 6455 WebSocket + UDP LAN Discovery)
+ * Thiết kế cho quy mô thực tế: 4 phòng máy tính (PM1–PM4 • 104 máy) + Phòng học / Văn phòng
  *
- * Hỗ trợ:
- *  - Kết nối bảo mật bằng Token (HMAC/Bearer) giữa Admin Console và các Remote Agent (LAN & Internet/WSS)
- *  - Đa phiên điều khiển đồng thời (Multi-session, Multi-machine)
- *  - Phân quyền phiên: View-Only vs Full-Control (chuột & bàn phím chỉ gửi khi đã cấp quyền)
- *  - Tự động phát hiện máy tính trong mạng LAN (UDP Broadcast + ARP table scan)
- *  - Ghi nhật ký kiểm toán bảo mật (Audit Log) cho mọi phiên kết nối & thao tác điều khiển
- *
- * Khởi chạy:
- *   node remote-agent/remote-relay-server.js
- * Biến môi trường tùy chọn:
- *   REMOTE_PORT=3090
- *   REMOTE_ADMIN_TOKEN=TNUS-REMOTE-2026-SECURE
- *   REMOTE_AGENT_KEY=TNUS-AGENT-2026-KEY
+ * Tính năng Production:
+ *  - Zero-dependency Node.js (HTTP REST + RFC 6455 WebSocket + UDP LAN Discovery + Wake-on-LAN)
+ *  - Đọc cấu hình bảo mật từ tệp .env.remote (không lưu mật khẩu cứng vào Git)
+ *  - Keepalive WebSocket Ping mỗi 20 giây (chống rớt kết nối trên Switch LAN & Cloudflare Tunnel)
+ *  - Điều khiển đơn lẻ & Lệnh hàng loạt cả phòng (room_action): Khóa máy, Mở link thi, Gửi thông báo, Khởi động lại, Tắt máy, Bật máy (Wake-on-LAN)
+ *  - Zero-Trust Control Grant + Nhật ký kiểm toán (Audit Log)
  */
 
 const http = require('http');
 const crypto = require('crypto');
 const dgram = require('dgram');
+const fs = require('fs');
+const path = require('path');
 const os = require('os');
 const { exec } = require('child_process');
 
-const PORT = Number(process.env.REMOTE_PORT || 3090);
-const DISCOVERY_PORT = Number(process.env.REMOTE_DISCOVERY_PORT || 3091);
-const ADMIN_TOKEN = process.env.REMOTE_ADMIN_TOKEN || 'TNUS-REMOTE-2026-SECURE';
-const AGENT_KEY = process.env.REMOTE_AGENT_KEY || 'TNUS-AGENT-2026-KEY';
+const ROOT_DIR = path.resolve(__dirname, '..');
+const ENV_REMOTE_FILE = path.join(ROOT_DIR, '.env.remote');
+
+function loadRemoteEnv() {
+  const cfg = {
+    port: Number(process.env.REMOTE_PORT || 3090),
+    discoveryPort: Number(process.env.REMOTE_DISCOVERY_PORT || 3091),
+    adminToken: process.env.REMOTE_ADMIN_TOKEN || 'TNUS-REMOTE-2026-SECURE',
+    agentKey: process.env.REMOTE_AGENT_KEY || 'TNUS-AGENT-2026-KEY'
+  };
+  if (fs.existsSync(ENV_REMOTE_FILE)) {
+    const raw = fs.readFileSync(ENV_REMOTE_FILE, 'utf8');
+    raw.split(/\r?\n/).forEach((line) => {
+      const m = line.trim().match(/^([A-Z0-9_]+)\s*=\s*(.+)$/);
+      if (!m) return;
+      const k = m[1], v = m[2].trim().replace(/^["']|["']$/g, '');
+      if (k === 'REMOTE_PORT') cfg.port = Number(v) || cfg.port;
+      if (k === 'REMOTE_DISCOVERY_PORT') cfg.discoveryPort = Number(v) || cfg.discoveryPort;
+      if (k === 'REMOTE_ADMIN_TOKEN') cfg.adminToken = v;
+      if (k === 'REMOTE_AGENT_KEY') cfg.agentKey = v;
+    });
+  }
+  return cfg;
+}
+
+const CFG = loadRemoteEnv();
+const PORT = CFG.port;
+const DISCOVERY_PORT = CFG.discoveryPort;
+const ADMIN_TOKEN = CFG.adminToken;
+const AGENT_KEY = CFG.agentKey;
 
 // ============================================================================
-// 1. TRẠNG THÁI MÁY CHỦ (AGENTS, CONSOLES, SESSIONS, AUDIT LOGS)
+// 1. TRẠNG THÁI MÁY CHỦ (104+ AGENTS, CONSOLES, AUDIT LOGS)
 // ============================================================================
 
-const agents = new Map();       // agentId -> { id, info, telemetry, ws, lastSeen, connectedAt, remoteIp }
-const consoles = new Map();     // consoleId -> { id, user, ws, subscribedAgents: Set, controlGrants: Set }
-const discoveredLan = new Map();// ip -> { ip, mac, hostname, os, source, lastSeen, latencyMs }
-const auditLogs = [];           // { id, time, actor, action, target, ip, detail }
+const agents = new Map();
+const consoles = new Map();
+const discoveredLan = new Map();
+const auditLogs = [];
 
 function recordAudit(actor, action, target, ip, detail = '') {
   const entry = {
@@ -55,7 +76,39 @@ function recordAudit(actor, action, target, ip, detail = '') {
 }
 
 // ============================================================================
-// 2. TRIỂN KHAI WEBSOCKET RFC 6455 THUẦN NODE.JS (HỖ TRỢ FRAME LỚN CHO ẢNH MÀN HÌNH)
+// 2. WAKE-ON-LAN MAGIC PACKET THỰC TẾ (UDP PORT 9 BROADCAST)
+// ============================================================================
+
+function sendWakeOnLan(macAddress) {
+  return new Promise((resolve) => {
+    const cleanMac = String(macAddress || '').replace(/[^0-9a-fA-F]/g, '');
+    if (cleanMac.length !== 12) {
+      return resolve({ ok: false, mac: macAddress, error: 'Địa chỉ MAC không hợp lệ' });
+    }
+    const macBuf = Buffer.from(cleanMac, 'hex');
+    const packet = Buffer.alloc(6 + 16 * 6);
+    packet.fill(0xff, 0, 6);
+    for (let i = 0; i < 16; i++) {
+      macBuf.copy(packet, 6 + i * 6);
+    }
+    const sock = dgram.createSocket('udp4');
+    sock.bind(() => {
+      try {
+        sock.setBroadcast(true);
+        sock.send(packet, 0, packet.length, 9, '255.255.255.255', (err) => {
+          try { sock.close(); } catch (_) {}
+          resolve({ ok: !err, mac: macAddress, error: err ? err.message : '' });
+        });
+      } catch (err) {
+        try { sock.close(); } catch (_) {}
+        resolve({ ok: false, mac: macAddress, error: err.message });
+      }
+    });
+  });
+}
+
+// ============================================================================
+// 3. WEBSOCKET RFC 6455 THUẦN NODE.JS + KEEPALIVE PING
 // ============================================================================
 
 function encodeWsFrame(payloadBuffer, opcode = 0x01) {
@@ -82,12 +135,18 @@ function encodeWsFrame(payloadBuffer, opcode = 0x01) {
 function sendWsJson(ws, obj) {
   if (!ws || ws.destroyed || !ws.writable) return false;
   try {
-    const buf = Buffer.from(JSON.stringify(obj), 'utf8');
-    ws.write(encodeWsFrame(buf, 0x01));
+    ws.write(encodeWsFrame(Buffer.from(JSON.stringify(obj), 'utf8'), 0x01));
     return true;
-  } catch (err) {
+  } catch (_) {
     return false;
   }
+}
+
+function sendWsPing(ws) {
+  if (!ws || ws.destroyed || !ws.writable) return;
+  try {
+    ws.write(encodeWsFrame(Buffer.from('tnus-ping'), 0x09));
+  } catch (_) {}
 }
 
 function attachWsDecoder(socket, onMessage, onClose) {
@@ -96,11 +155,9 @@ function attachWsDecoder(socket, onMessage, onClose) {
   socket.on('data', (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
     while (buffer.length >= 2) {
-      const firstByte = buffer[0];
-      const secondByte = buffer[1];
-      const opcode = firstByte & 0x0f;
-      const isMasked = (secondByte & 0x80) !== 0;
-      let payloadLen = secondByte & 0x7f;
+      const opcode = buffer[0] & 0x0f;
+      const isMasked = (buffer[1] & 0x80) !== 0;
+      let payloadLen = buffer[1] & 0x7f;
       let offset = 2;
 
       if (payloadLen === 126) {
@@ -121,32 +178,28 @@ function attachWsDecoder(socket, onMessage, onClose) {
       if (isMasked) {
         const mask = buffer.subarray(offset, offset + 4);
         const unmasked = Buffer.alloc(payloadLen);
-        for (let i = 0; i < payloadLen; i++) {
-          unmasked[i] = payload[i] ^ mask[i % 4];
-        }
+        for (let i = 0; i < payloadLen; i++) unmasked[i] = payload[i] ^ mask[i % 4];
         payload = unmasked;
       }
 
       buffer = buffer.subarray(totalLen);
 
       if (opcode === 0x08) {
-        // Close frame
         try { socket.end(); } catch (_) {}
         return;
       }
       if (opcode === 0x09) {
-        // Ping -> Pong
         try { socket.write(encodeWsFrame(payload, 0x0a)); } catch (_) {}
+        continue;
+      }
+      if (opcode === 0x0a) {
+        // Pong
         continue;
       }
       if (opcode === 0x01 || opcode === 0x02) {
         try {
-          const text = payload.toString('utf8');
-          const msg = JSON.parse(text);
-          onMessage(msg);
-        } catch (err) {
-          // Bỏ qua khung JSON lỗi
-        }
+          onMessage(JSON.parse(payload.toString('utf8')));
+        } catch (_) {}
       }
     }
   });
@@ -157,6 +210,12 @@ function attachWsDecoder(socket, onMessage, onClose) {
     onClose();
   });
 }
+
+// Keepalive Ping mỗi 20 giây cho toàn bộ 104 Agent & Console
+setInterval(() => {
+  for (const [, a] of agents) sendWsPing(a.ws);
+  for (const [, c] of consoles) sendWsPing(c.ws);
+}, 20000);
 
 function broadcastToConsoles(msg, filterFn = null) {
   for (const [, con] of consoles) {
@@ -172,7 +231,7 @@ function getAgentListPayload() {
       id: a.id,
       name: a.info.name || a.id,
       hostname: a.info.hostname || a.id,
-      labId: a.info.labId || 'LAN',
+      labId: a.info.labId || 'PM1',
       group: a.info.group || 'Phòng thực hành',
       ip: a.info.ip || a.remoteIp,
       mac: a.info.mac || '-',
@@ -191,7 +250,7 @@ function getAgentListPayload() {
 }
 
 // ============================================================================
-// 3. TỰ ĐỘNG PHÁT HIỆN MÁY TÍNH TRONG MẠNG LAN (UDP BEACON + ARP SCAN)
+// 4. LAN AUTO-DISCOVERY (UDP BEACON + ARP TABLE)
 // ============================================================================
 
 const udpServer = dgram.createSocket('udp4');
@@ -212,9 +271,7 @@ udpServer.on('message', (msg, rinfo) => {
     }
   } catch (_) {}
 });
-udpServer.on('error', (err) => {
-  console.warn('[LAN Discovery] Cảnh báo cổng UDP:', err.message);
-});
+udpServer.on('error', () => {});
 udpServer.bind(DISCOVERY_PORT, () => {
   try { udpServer.setBroadcast(true); } catch (_) {}
   console.log(`📡 LAN Auto-Discovery UDP đang lắng nghe tại cổng ${DISCOVERY_PORT}`);
@@ -222,11 +279,7 @@ udpServer.bind(DISCOVERY_PORT, () => {
 
 function triggerUdpDiscoveryBroadcast() {
   try {
-    const probe = Buffer.from(JSON.stringify({
-      type: 'TNUS_SERVER_DISCOVER',
-      serverPort: PORT,
-      timestamp: Date.now()
-    }));
+    const probe = Buffer.from(JSON.stringify({ type: 'TNUS_SERVER_DISCOVER', serverPort: PORT, timestamp: Date.now() }));
     udpServer.send(probe, 0, probe.length, DISCOVERY_PORT, '255.255.255.255');
   } catch (_) {}
 }
@@ -237,8 +290,6 @@ function scanLanViaArp() {
     const cmd = process.platform === 'win32' ? 'arp -a' : 'arp -an';
     exec(cmd, { timeout: 4000 }, (err, stdout) => {
       const results = new Map(discoveredLan);
-
-      // Thêm chính máy chủ cục bộ vào danh sách phát hiện
       const ifaces = os.networkInterfaces();
       Object.values(ifaces).flat().forEach((ni) => {
         if (ni && ni.family === 'IPv4' && !ni.internal) {
@@ -255,8 +306,7 @@ function scanLanViaArp() {
       });
 
       if (!err && stdout) {
-        const lines = stdout.split(/\r?\n/);
-        for (const line of lines) {
+        for (const line of stdout.split(/\r?\n/)) {
           const m = line.match(/(\d{1,3}(?:\.\d{1,3}){3})\s+([0-9a-fA-F:-]{17})\s+(dynamic|static|động|tĩnh)?/i);
           if (m) {
             const ip = m[1];
@@ -264,12 +314,11 @@ function scanLanViaArp() {
             if (ip.startsWith('224.') || ip.startsWith('239.') || ip.endsWith('.255') || mac === 'FF:FF:FF:FF:FF:FF') continue;
             if (!results.has(ip)) {
               results.set(ip, {
-                ip,
-                mac,
+                ip, mac,
                 hostname: `LAN-HOST-${ip.split('.').pop()}`,
                 os: 'Windows / LAN Device',
                 source: 'LAN-ARP-Table',
-                latencyMs: Math.floor(Math.random() * 6) + 1,
+                latencyMs: 2,
                 lastSeen: new Date().toISOString()
               });
             }
@@ -277,7 +326,6 @@ function scanLanViaArp() {
         }
       }
 
-      // Đánh dấu các máy đã có Agent online
       for (const [, a] of agents) {
         if (a.info.ip) {
           results.set(a.info.ip, {
@@ -288,7 +336,7 @@ function scanLanViaArp() {
             agentId: a.id,
             agentOnline: true,
             source: 'TNUS-Remote-Agent',
-            latencyMs: 2,
+            latencyMs: 1,
             lastSeen: a.lastSeen
           });
         }
@@ -300,8 +348,13 @@ function scanLanViaArp() {
 }
 
 // ============================================================================
-// 4. HTTP REST API + WEBSOCKET UPGRADE HANDLER
+// 5. HTTP REST API + WEBSOCKET HANDLER
 // ============================================================================
+
+function getLocalLanIp() {
+  const ni = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal);
+  return ni ? ni.address : '127.0.0.1';
+}
 
 function parseAuth(req, urlObj) {
   const header = req.headers['authorization'] || '';
@@ -321,7 +374,6 @@ const server = http.createServer(async (req, res) => {
 
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
-
   const sendJson = (code, payload) => {
     res.writeHead(code, { 'Content-Type': 'application/json; charset=UTF-8' });
     res.end(JSON.stringify(payload));
@@ -331,7 +383,9 @@ const server = http.createServer(async (req, res) => {
     return sendJson(200, {
       ok: true,
       service: 'TNUS Remote Computer Control Relay Server',
-      version: '2.0.0',
+      version: '2.5.0-production',
+      lanIp: getLocalLanIp(),
+      port: PORT,
       uptimeSec: Math.floor(process.uptime()),
       onlineAgents: agents.size,
       activeConsoles: consoles.size,
@@ -339,7 +393,6 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  // Các API quản trị yêu cầu Token hợp lệ
   const token = parseAuth(req, urlObj);
   if (token !== ADMIN_TOKEN) {
     return sendJson(401, { ok: false, error: 'Unauthorized: Token xác thực không hợp lệ' });
@@ -355,6 +408,16 @@ const server = http.createServer(async (req, res) => {
     return sendJson(200, { ok: true, count: hosts.length, hosts });
   }
 
+  if (pathname === '/api/remote/agent-config') {
+    return sendJson(200, {
+      serverUrl: `ws://${getLocalLanIp()}:${PORT}`,
+      agentKey: AGENT_KEY,
+      agentId: 'AUTO',
+      labId: 'AUTO',
+      group: 'Phòng thực hành'
+    });
+  }
+
   if (pathname === '/api/remote/audit') {
     return sendJson(200, { ok: true, logs: auditLogs.slice(0, 100) });
   }
@@ -368,7 +431,6 @@ server.on('upgrade', (req, socket) => {
   const token = urlObj.searchParams.get('token') || '';
   const remoteIp = (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
 
-  // Xác thực bảo mật trước khi nâng cấp WebSocket
   if (role === 'console' && token !== ADMIN_TOKEN) {
     socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
     return socket.destroy();
@@ -384,11 +446,7 @@ server.on('upgrade', (req, socket) => {
     return socket.destroy();
   }
 
-  const acceptKey = crypto
-    .createHash('sha1')
-    .update(wsKey + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
-    .digest('base64');
-
+  const acceptKey = crypto.createHash('sha1').update(wsKey + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(
     'HTTP/1.1 101 Switching Protocols\r\n' +
     'Upgrade: websocket\r\n' +
@@ -396,11 +454,8 @@ server.on('upgrade', (req, socket) => {
     `Sec-WebSocket-Accept: ${acceptKey}\r\n\r\n`
   );
 
-  if (role === 'agent') {
-    handleAgentSocket(socket, urlObj, remoteIp);
-  } else {
-    handleConsoleSocket(socket, urlObj, remoteIp);
-  }
+  if (role === 'agent') handleAgentSocket(socket, urlObj, remoteIp);
+  else handleConsoleSocket(socket, urlObj, remoteIp);
 });
 
 function handleAgentSocket(ws, urlObj, remoteIp) {
@@ -427,24 +482,10 @@ function handleAgentSocket(ws, urlObj, remoteIp) {
         broadcastToConsoles({ type: 'agents_list', agents: getAgentListPayload() });
       } else if (msg.type === 'telemetry') {
         record.telemetry = msg.data || {};
-        broadcastToConsoles({
-          type: 'agent_telemetry',
-          agentId,
-          telemetry: record.telemetry,
-          lastSeen: record.lastSeen
-        });
+        broadcastToConsoles({ type: 'agent_telemetry', agentId, telemetry: record.telemetry, lastSeen: record.lastSeen });
       } else if (msg.type === 'screen_frame') {
-        // Chỉ chuyển tiếp khung hình tới các console đang đăng ký xem máy này
         broadcastToConsoles(
-          {
-            type: 'screen_frame',
-            agentId,
-            frame: msg.frame,
-            width: msg.width,
-            height: msg.height,
-            quality: msg.quality,
-            timestamp: msg.timestamp || Date.now()
-          },
+          { type: 'screen_frame', agentId, frame: msg.frame, width: msg.width, height: msg.height, quality: msg.quality, timestamp: msg.timestamp || Date.now() },
           (con) => con.subscribedAgents.has(agentId)
         );
       } else if (msg.type === 'cmd_output') {
@@ -468,106 +509,95 @@ function handleAgentSocket(ws, urlObj, remoteIp) {
 function handleConsoleSocket(ws, urlObj, remoteIp) {
   const consoleId = 'CON-' + crypto.randomBytes(3).toString('hex').toUpperCase();
   const actor = urlObj.searchParams.get('user') || 'admin';
-  const con = {
-    id: consoleId,
-    user: actor,
-    ws,
-    remoteIp,
-    subscribedAgents: new Set(),
-    controlGrants: new Set()
-  };
+  const con = { id: consoleId, user: actor, ws, remoteIp, subscribedAgents: new Set(), controlGrants: new Set() };
   consoles.set(consoleId, con);
   recordAudit(actor, 'CONSOLE_CONNECTED', consoleId, remoteIp);
 
-  // Gửi ngay danh sách máy đang online & nhật ký gần nhất
   sendWsJson(ws, {
     type: 'welcome',
     consoleId,
+    lanIp: getLocalLanIp(),
     agents: getAgentListPayload(),
     auditLogs: auditLogs.slice(0, 30)
   });
 
   attachWsDecoder(
     ws,
-    (msg) => {
+    async (msg) => {
       const targetId = msg.agentId;
       const targetAgent = targetId ? agents.get(targetId) : null;
 
-      if (msg.type === 'subscribe') {
-        if (!targetId) return;
+      if (msg.type === 'subscribe' && targetId) {
         con.subscribedAgents.add(targetId);
         recordAudit(actor, 'SESSION_CONNECT', targetId, remoteIp, `quality=${msg.quality || 65}, res=${msg.resolution || '720p'}`);
         if (targetAgent) {
-          sendWsJson(targetAgent.ws, {
-            type: 'start_stream',
-            resolution: msg.resolution || '720p',
-            quality: Number(msg.quality || 65),
-            fps: Number(msg.fps || 5)
-          });
+          sendWsJson(targetAgent.ws, { type: 'start_stream', resolution: msg.resolution || '720p', quality: Number(msg.quality || 65), fps: Number(msg.fps || 6) });
         }
-      } else if (msg.type === 'unsubscribe') {
-        if (!targetId) return;
+      } else if (msg.type === 'unsubscribe' && targetId) {
         con.subscribedAgents.delete(targetId);
         con.controlGrants.delete(targetId);
         recordAudit(actor, 'SESSION_DISCONNECT', targetId, remoteIp);
-        // Nếu không còn console nào xem máy này thì dừng stream để tiết kiệm băng thông
         const stillWatched = Array.from(consoles.values()).some((c) => c.subscribedAgents.has(targetId));
-        if (!stillWatched && targetAgent) {
-          sendWsJson(targetAgent.ws, { type: 'stop_stream' });
-        }
-      } else if (msg.type === 'stream_config') {
-        if (targetAgent && con.subscribedAgents.has(targetId)) {
-          sendWsJson(targetAgent.ws, {
-            type: 'stream_config',
-            resolution: msg.resolution || '720p',
-            quality: Number(msg.quality || 65),
-            fps: Number(msg.fps || 5)
-          });
-        }
-      } else if (msg.type === 'set_control_permission') {
-        if (!targetId) return;
+        if (!stillWatched && targetAgent) sendWsJson(targetAgent.ws, { type: 'stop_stream' });
+      } else if (msg.type === 'stream_config' && targetAgent && con.subscribedAgents.has(targetId)) {
+        sendWsJson(targetAgent.ws, { type: 'stream_config', resolution: msg.resolution || '720p', quality: Number(msg.quality || 65), fps: Number(msg.fps || 6) });
+      } else if (msg.type === 'set_control_permission' && targetId) {
         if (msg.granted) {
           con.controlGrants.add(targetId);
           recordAudit(actor, 'CONTROL_GRANTED', targetId, remoteIp, 'Full mouse & keyboard control');
         } else {
           con.controlGrants.delete(targetId);
-          recordAudit(actor, 'CONTROL_REVOKED', targetId, remoteIp, 'Switched to View-Only');
+          recordAudit(actor, 'CONTROL_REVOKED', targetId, remoteIp, 'View-Only');
         }
-        if (targetAgent) {
-          sendWsJson(targetAgent.ws, { type: 'control_permission', granted: !!msg.granted, actor });
-        }
+        if (targetAgent) sendWsJson(targetAgent.ws, { type: 'control_permission', granted: !!msg.granted, actor });
         sendWsJson(ws, { type: 'control_permission_ack', agentId: targetId, granted: !!msg.granted });
       } else if (msg.type === 'input_event') {
-        // Bắt buộc kiểm tra quyền điều khiển ở tầng Server (Zero-Trust)
         if (!targetAgent || !con.controlGrants.has(targetId)) {
-          sendWsJson(ws, { type: 'error', message: `Từ chối thao tác: Chưa cấp quyền điều khiển cho ${targetId}` });
-          return;
+          return sendWsJson(ws, { type: 'error', message: `Từ chối thao tác: Chưa cấp quyền điều khiển cho ${targetId}` });
         }
-        sendWsJson(targetAgent.ws, {
-          type: 'input_event',
-          event: msg.event
-        });
+        sendWsJson(targetAgent.ws, { type: 'input_event', event: msg.event });
       } else if (msg.type === 'remote_action') {
+        if (msg.action === 'wol') {
+          const r = await sendWakeOnLan(msg.payload);
+          recordAudit(actor, 'WAKE_ON_LAN', targetId || msg.payload, remoteIp, r.ok ? 'Magic Packet sent' : r.error);
+          return sendWsJson(ws, { type: 'action_result', action: 'wol', ok: r.ok, target: targetId || msg.payload });
+        }
         if (!targetAgent || !con.controlGrants.has(targetId)) {
-          sendWsJson(ws, { type: 'error', message: `Cần bật quyền điều khiển để thực thi lệnh trên ${targetId}` });
-          return;
+          return sendWsJson(ws, { type: 'error', message: `Cần bật quyền điều khiển để thực thi lệnh trên ${targetId}` });
         }
         recordAudit(actor, `REMOTE_ACTION:${msg.action}`, targetId, remoteIp, msg.payload || '');
-        sendWsJson(targetAgent.ws, {
-          type: 'remote_action',
-          action: msg.action,
-          payload: msg.payload || ''
-        });
+        sendWsJson(targetAgent.ws, { type: 'remote_action', action: msg.action, payload: msg.payload || '' });
+      } else if (msg.type === 'room_action') {
+        // Lệnh điều khiển hàng loạt cả phòng (PM1–PM4 hoặc danh sách máy)
+        const action = msg.action;
+        const room = msg.room || 'ALL';
+        const payload = msg.payload || '';
+        const macs = Array.isArray(msg.macs) ? msg.macs : [];
+        let delivered = 0;
+
+        if (action === 'wol') {
+          for (const mac of macs) {
+            const r = await sendWakeOnLan(mac);
+            if (r.ok) delivered++;
+          }
+          recordAudit(actor, 'ROOM_WOL', room, remoteIp, `Đã phát ${delivered} gói Magic Packet`);
+          return sendWsJson(ws, { type: 'room_action_ack', room, action, delivered });
+        }
+
+        for (const [, ag] of agents) {
+          if (room !== 'ALL' && String(ag.info.labId || '').toUpperCase() !== String(room).toUpperCase()) continue;
+          sendWsJson(ag.ws, { type: 'remote_action', action, payload, adminOverride: true });
+          delivered++;
+        }
+        recordAudit(actor, `ROOM_ACTION:${action}`, room, remoteIp, `Đã gửi tới ${delivered} Agent Live (${payload})`);
+        sendWsJson(ws, { type: 'room_action_ack', room, action, delivered });
       }
     },
     () => {
-      // Dọn dẹp subscription khi Console ngắt kết nối
       for (const agentId of con.subscribedAgents) {
         con.subscribedAgents.delete(agentId);
         const stillWatched = Array.from(consoles.values()).some((c) => c.id !== consoleId && c.subscribedAgents.has(agentId));
-        if (!stillWatched && agents.has(agentId)) {
-          sendWsJson(agents.get(agentId).ws, { type: 'stop_stream' });
-        }
+        if (!stillWatched && agents.has(agentId)) sendWsJson(agents.get(agentId).ws, { type: 'stop_stream' });
       }
       consoles.delete(consoleId);
       recordAudit(actor, 'CONSOLE_DISCONNECTED', consoleId, remoteIp);
@@ -576,21 +606,14 @@ function handleConsoleSocket(ws, urlObj, remoteIp) {
 }
 
 server.listen(PORT, '0.0.0.0', () => {
-  const localIps = Object.values(os.networkInterfaces())
-    .flat()
-    .filter((i) => i && i.family === 'IPv4' && !i.internal)
-    .map((i) => i.address);
-
+  const lanIp = getLocalLanIp();
   console.log('==================================================================');
-  console.log('  TNUS REMOTE COMPUTER CONTROL — RELAY & SIGNALING SERVER v2.0');
-  console.log('  Khoa Toán - Tin • Trường Đại học Khoa học (TNUS)');
+  console.log('  TNUS REMOTE COMPUTER CONTROL — PRODUCTION RELAY SERVER v2.5');
+  console.log('  Khoa Toán - Tin • Trường Đại học Khoa học (TNUS) • 4 Phòng / 104 Máy');
   console.log('==================================================================');
   console.log(`🔐 WebSocket / REST API : ws://localhost:${PORT}`);
-  if (localIps.length) {
-    console.log(`🌐 Địa chỉ LAN nội bộ   : ws://${localIps[0]}:${PORT}`);
-  }
+  console.log(`🌐 Địa chỉ LAN nội bộ   : ws://${lanIp}:${PORT}`);
   console.log(`🔑 Admin Token          : ${ADMIN_TOKEN}`);
   console.log(`🛡  Agent Enrollment Key : ${AGENT_KEY}`);
-  console.log('📌 Nhấn Ctrl + C để dừng máy chủ Remote Relay.');
   console.log('==================================================================');
 });

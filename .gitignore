@@ -1,6 +1,7 @@
 # Logs & Temporary files
 *.log
 .env.telegram
+.env.remote
 .env.local
 npm-debug.log*
 yarn-debug.log*
