@@ -750,6 +750,24 @@ window.switchTab = function(targetTab) {
     return;
   }
 
+  // Kiểm tra thẩm quyền khi truy cập Tab Điều khiển Từ xa (Chỉ dành cho Admin & Quản lý phòng máy)
+  if (targetTab === 'remote' && role !== 'admin' && role !== 'lab_manager') {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'warning',
+        title: 'BẢO MẬT ĐIỀU KHIỂN TỪ XA (ACCESS DENIED)',
+        html: `
+          <div class="text-left text-xs space-y-2">
+            <p>Phân hệ <strong>Điều khiển & Giám sát Máy tính Từ xa</strong> yêu cầu quyền <strong>Quản trị viên (Admin)</strong> hoặc <strong>Cán bộ Quản lý phòng máy</strong> để đảm bảo an toàn thông tin.</p>
+            <p class="text-slate-500">Vai trò hiện tại của bạn: <strong class="text-rose-600">${curUser?.roleName || role}</strong>.</p>
+          </div>
+        `,
+        confirmButtonColor: '#2563eb'
+      });
+    }
+    return;
+  }
+
   // Kiểm tra thẩm quyền khi truy cập Tab Phân quyền & Người dùng (Tab 6) - Độc quyền Quản trị viên (Admin)
   if (targetTab === 'users') {
     if (role !== 'admin') {
@@ -819,6 +837,7 @@ window.switchTab = function(targetTab) {
   const breadcrumbMap = {
     dashboard: 'Dashboard Tổng quan',
     simulation: 'Phòng máy 3D',
+    remote: 'Điều khiển & Giám sát Máy tính Từ xa',
     computers: 'Quản lý Thiết bị (104 máy)',
     schedule: 'Lịch Thi - Thực hành',
     maintenance: 'Bảo trì & Sự cố',
@@ -853,6 +872,10 @@ window.switchTab = function(targetTab) {
       }
     } else if (targetTab === 'reports') {
       if (typeof window.renderReportsModule === 'function') window.renderReportsModule();
+    } else if (targetTab === 'remote') {
+      if (window.remoteControlManager && typeof window.remoteControlManager.initAndRender === 'function') {
+        window.remoteControlManager.initAndRender();
+      }
     } else if (targetTab === 'users') {
       if (typeof window.renderUserAccountsTable === 'function') window.renderUserAccountsTable();
       if (typeof window.updateUserKPIs === 'function') window.updateUserKPIs();
@@ -5644,6 +5667,7 @@ window.applyRoleRestrictionsToUI = function() {
   // Với tài khoản Sinh viên: CHỈ HIỂN THỊ DUY NHẤT CHỨC NĂNG LỊCH THỰC HÀNH, TẤT CẢ CÁC CHỨC NĂNG KHÁC ẨN HOÀN TOÀN!
   const dashTabLink = document.querySelector('.nav-tab-link[data-tab="dashboard"]');
   const simTabLink = document.querySelector('.nav-tab-link[data-tab="simulation"]');
+  const remoteTabLink = document.querySelector('.nav-tab-link[data-tab="remote"]');
   const computersTabLink = document.querySelector('.nav-tab-link[data-tab="computers"]');
   const scheduleTabLink = document.querySelector('.nav-tab-link[data-tab="schedule"]');
   const maintenanceTabLink = document.querySelector('.nav-tab-link[data-tab="maintenance"]');
@@ -5658,6 +5682,7 @@ window.applyRoleRestrictionsToUI = function() {
     // Ẩn tất cả các tab khác đối với Sinh viên, CHỈ ĐỂ LẠI DUY NHẤT LỊCH THỰC HÀNH
     if (dashTabLink) dashTabLink.style.display = 'none';
     if (simTabLink) simTabLink.style.display = 'none';
+    if (remoteTabLink) remoteTabLink.style.display = 'none';
     if (computersTabLink) computersTabLink.style.display = 'none';
     if (maintenanceTabLink) maintenanceTabLink.style.display = 'none';
     if (reportsTabLink) reportsTabLink.style.display = 'none';
@@ -5699,6 +5724,17 @@ window.applyRoleRestrictionsToUI = function() {
         computersTabLink.style.display = '';
         computersTabLink.classList.remove('opacity-40', 'pointer-events-none');
         computersTabLink.title = 'Quản lý Thiết bị (104 máy)';
+      }
+    }
+
+    if (remoteTabLink) {
+      if (isAdmin || isLabManager) {
+        remoteTabLink.style.display = '';
+        remoteTabLink.classList.remove('opacity-40', 'pointer-events-none');
+        remoteTabLink.title = 'Điều khiển & Giám sát Máy tính Từ xa (LAN / Internet)';
+      } else {
+        remoteTabLink.style.display = 'none';
+        remoteTabLink.classList.add('opacity-40', 'pointer-events-none');
       }
     }
 

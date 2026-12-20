@@ -103,6 +103,14 @@
           <span class="sidebar-label px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[9px] font-extrabold uppercase">3D</span>
         </a>
 
+        <a href="#remote" data-tab="remote" title="Điều khiển & Giám sát Máy tính Từ xa (LAN / Internet)" onclick="window.switchTab('remote'); return false;" class="nav-tab-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
+          <span class="flex items-center space-x-3">
+            <i class="fa-solid fa-tower-broadcast w-5 text-center text-emerald-400 text-sm shrink-0"></i>
+            <span class="sidebar-label font-semibold text-xs">Điều khiển Từ xa</span>
+          </span>
+          <span class="sidebar-label px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 text-[9px] font-extrabold uppercase">LIVE</span>
+        </a>
+
         <a href="#computers" data-tab="computers" title="Quản lý Thiết bị (104 máy)" onclick="window.switchTab('computers'); return false;" class="nav-tab-link flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white transition group whitespace-nowrap">
           <i class="fa-solid fa-computer w-5 text-center text-amber-400 text-sm shrink-0"></i>
           <span class="sidebar-label font-medium text-xs">Quản lý Thiết bị (104 máy)</span>
@@ -2026,6 +2034,13 @@
           </div>
         </section>
 
+        <!-- ==================== TAB 8: ĐIỀU KHIỂN & GIÁM SÁT MÁY TÍNH TỪ XA (REMOTE CONTROL) ==================== -->
+        <section id="tab-pane-remote" class="tab-content-panel hidden space-y-5">
+          <div id="remote-control-root">
+            <!-- Render động bởi window.remoteControlManager -->
+          </div>
+        </section>
+
         <!-- FOOTER CHUẨN HÓA HỆ THỐNG -->
         <footer id="app-main-footer" class="mt-auto pt-6 pb-2">
           <div class="bg-white border border-slate-200/90 rounded-2xl px-4 sm:px-6 py-3.5 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-slate-600">
@@ -2069,6 +2084,7 @@
   <script src="js/chart-manager.js"></script>
   <script src="js/schedule.js"></script>
   <script src="js/maintenance.js"></script>
+  <script src="js/remote-control.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
